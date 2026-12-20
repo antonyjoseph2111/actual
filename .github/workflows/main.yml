@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-sonar:
+    name: Tests and SonarQube Cloud
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Test loot-core (Node) with coverage
+        continue-on-error: true
+        run: >-
+          yarn workspace @actual-app/core test:node
+          --coverage
+          --coverage.reporter=lcov
+          --coverage.reportsDirectory=coverage/node
+
+      - name: Test loot-core (web) with coverage
+        continue-on-error: true
+        run: >-
+          yarn workspace @actual-app/core test:web
+          --coverage
+          --coverage.reporter=lcov
+          --coverage.reportsDirectory=coverage/web
+
+      - name: Test desktop-client with coverage
+        continue-on-error: true
+        run: >-
+          yarn workspace @actual-app/web test
+          --coverage
+          --coverage.reporter=lcov
+          --coverage.reportsDirectory=coverage
+
+      - name: Test sync-server with coverage
+        continue-on-error: true
+        run: >-
+          yarn workspace @actual-app/sync-server test
+          --coverage
+          --coverage.reporter=lcov
+          --coverage.reportsDirectory=coverage
+
+      - name: Collect LCOV reports
+        id: coverage
+        shell: bash
+        run: |
+          reports=()
+          for report in \
+            packages/loot-core/coverage/node/lcov.info \
+            packages/loot-core/coverage/web/lcov.info \
+            packages/desktop-client/coverage/lcov.info \
+            packages/sync-server/coverage/lcov.info
+          do
+            if [[ -s "$report" ]]; then
+              reports+=("$report")
+            else
+              echo "Coverage report missing or empty: $report"
+            fi
+          done
+
+          if (( ${#reports[@]} > 0 )); then
+            joined=$(IFS=,; echo "${reports[*]}")
+            echo "lcov_paths=$joined" >> "$GITHUB_OUTPUT"
+            echo "Found LCOV reports: $joined"
+          else
+            echo "lcov_paths=" >> "$GITHUB_OUTPUT"
+            echo "No LCOV reports were generated."
+          fi
+
+      - name: Authenticate with SonarQube Cloud
+        id: auth
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad
+
+      - name: SonarQube Cloud Scan
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
+        with:
+          args: >
+            -Dsonar.organization=${{ steps.auth.outputs.organization }}
+            -Dsonar.projectKey=${{ steps.auth.outputs.project-key }}
+            -Dsonar.test.inclusions=**/*.test.ts,**/*.test.tsx,**/__tests__/**,**/e2e/**
+            ${{ steps.coverage.outputs.lcov_paths != '' && format('-Dsonar.javascript.lcov.reportPaths={0}', steps.coverage.outputs.lcov_paths) || '' }}
