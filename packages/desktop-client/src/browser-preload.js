@@ -42,9 +42,7 @@ const ACTUAL_VERSION = computeClientVersion({
 // Worker so the token write resolves and login can complete. Once the user
 // opens a budget the app navigates and the next page load rejoins the
 // coordinator normally.
-const isOpenIdCallback = window.location.pathname
-  .replace(/\/+$/, '')
-  .endsWith('/openid-cb');
+const isOpenIdCallback = /\/openid-cb\/*$/.test(window.location.pathname);
 
 // Which engine the backend uses for budget files: `?storage=opfs` once, or
 // the choice stored by the experimental setting. Resolved on the main
