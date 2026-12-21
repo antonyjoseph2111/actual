@@ -312,6 +312,19 @@ describe('app-simplefin', () => {
       expect(undici.fetch).not.toHaveBeenCalled();
     });
 
+    it('rejects empty account and start date arrays without contacting SimpleFIN', async () => {
+      secretsService.set(SecretName.simplefin_accessKey, VALID_ACCESS_KEY);
+      vi.mocked(undici.fetch).mockReset();
+
+      const res = await post('/transactions').send({
+        accountId: [],
+        startDate: [],
+      });
+
+      expect(res.body.data.error_code).toBe('INTERNAL_ERROR');
+      expect(undici.fetch).not.toHaveBeenCalled();
+    });
+
     it.each([
       ['100.23', 10023],
       ['100.2', 10020],
