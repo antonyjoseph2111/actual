@@ -25,6 +25,7 @@ import { validateBudgetSession } from './util/validate-budget-session';
 import { validateAuthHeader, validateSession } from './util/validate-user';
 
 const app = express();
+app.disable('x-powered-by');
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(errorMiddleware);
