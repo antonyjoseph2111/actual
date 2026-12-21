@@ -3,10 +3,19 @@ import { format } from 'node:util';
 import createDebug from 'debug';
 import request from 'supertest';
 import * as undici from 'undici';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 import { handlers as app, clearAllowlistCache } from './app-cors-proxy';
 import { config } from './load-config';
+import { assertUrlAllowed } from './util/ssrf';
 import { validateSession } from './util/validate-user';
 
 vi.mock('undici', async importOriginal => ({
@@ -26,6 +35,12 @@ vi.mock('./util/middlewares', () => ({
 
 vi.mock('./util/validate-user', () => ({
   validateSession: vi.fn(),
+}));
+
+// Avoid real DNS lookups; ssrf.test.ts covers the address checks
+vi.mock('./util/ssrf', async importOriginal => ({
+  ...(await importOriginal()),
+  assertUrlAllowed: vi.fn(),
 }));
 
 vi.mock('express-rate-limit', () => ({
@@ -659,6 +674,90 @@ describe('app-cors-proxy', () => {
       expect(console.warn).toHaveBeenCalledWith(
         'Blocked request to unauthorized URL',
       );
+    });
+  });
+
+  describe('Redirects', () => {
+    const startUrl = 'https://github.com/user/repo1/releases/download/v1/a.txt';
+
+    const redirectTo = location => ({
+      status: 302,
+      headers: { get: () => location },
+    });
+
+    const proxyCalls = () =>
+      vi
+        .mocked(undici.fetch)
+        .mock.calls.filter(([url]) => !url.endsWith('/plugins.json'));
+
+    beforeEach(() => {
+      config.get.mockReturnValue('test-github-token');
+      vi.mocked(assertUrlAllowed).mockReset();
+      vi.mocked(undici.fetch).mockClear();
+    });
+
+    afterAll(() => {
+      vi.mocked(undici.fetch).mockImplementation(
+        createFetchMock({ proxyResponses: comprehensiveProxyResponses }),
+      );
+    });
+
+    it('validates each hop and drops credentials across origins', async () => {
+      const cdnUrl = 'https://objects.githubusercontent.com/a.txt';
+      vi.mocked(undici.fetch).mockImplementation(
+        createFetchMock({
+          proxyResponses: { [startUrl]: redirectTo(cdnUrl) },
+        }),
+      );
+
+      const res = await request(app).get('/').query({ url: startUrl });
+
+      expect(res.statusCode).toBe(200);
+      expect(res.text).toBe('default response');
+      expect(vi.mocked(assertUrlAllowed).mock.calls).toEqual([
+        [startUrl],
+        [cdnUrl],
+      ]);
+      const [[, first], [secondUrl, second]] = proxyCalls();
+      expect(first.redirect).toBe('manual');
+      expect(first.headers.Authorization).toBe('Bearer test-github-token');
+      expect(secondUrl).toBe(cdnUrl);
+      expect(second.redirect).toBe('manual');
+      expect(second.headers).not.toHaveProperty('Authorization');
+      expect(second.headers).not.toHaveProperty('host');
+    });
+
+    it('does not request a redirect target that fails validation', async () => {
+      vi.mocked(undici.fetch).mockImplementation(
+        createFetchMock({
+          proxyResponses: {
+            [startUrl]: redirectTo('http://169.254.169.254/latest/meta-data'),
+          },
+        }),
+      );
+      vi.mocked(assertUrlAllowed)
+        .mockResolvedValueOnce(undefined)
+        .mockRejectedValueOnce(new Error('Blocked request'));
+
+      const res = await request(app).get('/').query({ url: startUrl });
+
+      expect(res.statusCode).toBe(500);
+      expect(res.body.details).toBe('Blocked request');
+      expect(proxyCalls()).toHaveLength(1);
+    });
+
+    it('stops following a redirect loop', async () => {
+      vi.mocked(undici.fetch).mockImplementation(
+        createFetchMock({
+          proxyResponses: { [startUrl]: redirectTo(startUrl) },
+        }),
+      );
+
+      const res = await request(app).get('/').query({ url: startUrl });
+
+      expect(res.statusCode).toBe(500);
+      expect(res.body.details).toBe('Too many redirects');
+      expect(proxyCalls()).toHaveLength(21);
     });
   });
 

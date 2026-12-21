@@ -5,7 +5,11 @@ import { fetch } from 'undici';
 
 import { config } from './load-config';
 import { requestLoggerMiddleware } from './util/middlewares';
-import { isBlockedIp } from './util/ssrf';
+import {
+  assertUrlAllowed,
+  createSsrfDispatcher,
+  isBlockedIp,
+} from './util/ssrf';
 import { validateSession } from './util/validate-user';
 
 const debugSensitive = createDebug('actual-sensitive:cors-proxy');
@@ -125,6 +129,56 @@ function isUrlAllowed(targetUrl: string): boolean {
   }
 }
 
+const dispatcher = createSsrfDispatcher({});
+const MAX_REDIRECTS = 20;
+const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
+// Same headers fetch drops when it follows a redirect to another origin
+const CROSS_ORIGIN_HEADERS = [
+  'authorization',
+  'proxy-authorization',
+  'cookie',
+  'host',
+];
+
+// Redirects are followed here rather than by fetch, so that every hop is checked
+// for private/local addresses and not only the allowlisted initial URL.
+async function fetchPublicUrl(
+  targetUrl: string,
+  method: string,
+  headers: Record<string, string>,
+) {
+  let currentUrl = new URL(targetUrl);
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    await assertUrlAllowed(currentUrl.href);
+
+    const response = await fetch(currentUrl.href, {
+      method,
+      headers,
+      redirect: 'manual',
+      dispatcher,
+    });
+
+    const location = REDIRECT_STATUSES.includes(response.status)
+      ? response.headers.get('location')
+      : null;
+    if (!location) {
+      return response;
+    }
+    await response.body?.cancel();
+
+    const nextUrl = new URL(location, currentUrl);
+    if (nextUrl.origin !== currentUrl.origin) {
+      headers = Object.fromEntries(
+        Object.entries(headers).filter(
+          ([name]) => !CROSS_ORIGIN_HEADERS.includes(name.toLowerCase()),
+        ),
+      );
+    }
+    currentUrl = nextUrl;
+  }
+  throw new Error('Too many redirects');
+}
+
 app.use('/', async (req, res) => {
   // CORS preflight
   if (req.method === 'OPTIONS') {
@@ -214,10 +268,11 @@ app.use('/', async (req, res) => {
       );
     }
 
-    const response = await fetch(url.href, {
-      method: methodNormalized,
-      headers: requestHeaders,
-    });
+    const response = await fetchPublicUrl(
+      url.href,
+      methodNormalized,
+      requestHeaders,
+    );
 
     const contentType =
       response.headers.get('content-type') || 'application/octet-stream';
