@@ -14,7 +14,7 @@ import * as Platform from '@actual-app/core/shared/platform';
 
 import { useAuth } from '#auth/AuthProvider';
 import { Permissions } from '#auth/types';
-import { Error as ErrorAlert } from '#components/alerts';
+import { ErrorAlert } from '#components/alerts';
 import { Link } from '#components/common/Link';
 import {
   Modal,

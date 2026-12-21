@@ -5,7 +5,7 @@ import { Paragraph } from '@actual-app/components/paragraph';
 import { View } from '@actual-app/components/view';
 import { send } from '@actual-app/core/platform/client/connection';
 
-import { Error as ErrorAlert } from '#components/alerts';
+import { ErrorAlert } from '#components/alerts';
 import { useUrlParam } from '#hooks/useUrlParam';
 
 export function EnableBankingCallback() {

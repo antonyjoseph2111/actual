@@ -12,7 +12,7 @@ import type {
   SyncServerEnableBankingAccount,
 } from '@actual-app/core/types/models';
 
-import { Error, Warning } from '#components/alerts';
+import { ErrorAlert, Warning } from '#components/alerts';
 import { Autocomplete } from '#components/autocomplete/Autocomplete';
 import { Link } from '#components/common/Link';
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
@@ -107,14 +107,14 @@ function renderError(
   t: ReturnType<typeof useTranslation>['t'],
 ) {
   return (
-    <Error style={{ alignSelf: 'center', marginBottom: 10 }}>
+    <ErrorAlert style={{ alignSelf: 'center', marginBottom: 10 }}>
       {error.code === 'timeout'
         ? t('Timed out. Please try again.')
         : t(
             'An error occurred while linking your account, sorry! The potential issue could be: {{ message }}',
             { message: error.message },
           )}
-    </Error>
+    </ErrorAlert>
   );
 }
 
@@ -289,7 +289,7 @@ export function EnableBankingExternalMsgModal({
         </FormField>
 
         {isBankOptionError ? (
-          <Error>
+          <ErrorAlert>
             <Trans>
               Failed loading available banks: Enable Banking access credentials
               might be misconfigured. Please{' '}
@@ -309,7 +309,7 @@ export function EnableBankingExternalMsgModal({
                 })}
               </View>
             )}
-          </Error>
+          </ErrorAlert>
         ) : (
           country &&
           (isBankOptionsLoading ? (

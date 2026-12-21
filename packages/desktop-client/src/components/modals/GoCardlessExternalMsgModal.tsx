@@ -13,7 +13,7 @@ import type {
   GoCardlessToken,
 } from '@actual-app/core/types/models';
 
-import { Error, Warning } from '#components/alerts';
+import { ErrorAlert, Warning } from '#components/alerts';
 import { Autocomplete } from '#components/autocomplete/Autocomplete';
 import { getBankSyncErrorReason } from '#components/banksync/bankSyncErrors';
 import { Link } from '#components/common/Link';
@@ -120,14 +120,14 @@ function renderError(
   t: ReturnType<typeof useTranslation>['t'],
 ) {
   return (
-    <Error style={{ alignSelf: 'center', marginBottom: 10 }}>
+    <ErrorAlert style={{ alignSelf: 'center', marginBottom: 10 }}>
       {error.code === 'timeout'
         ? t('Timed out. Please try again.')
         : t(
             'An error occurred while linking your account, sorry! The potential issue could be: {{ message }}',
             { message: error.message },
           )}
-    </Error>
+    </ErrorAlert>
   );
 }
 
@@ -250,7 +250,7 @@ export function GoCardlessExternalMsgModal({
         </FormField>
 
         {isBankOptionError ? (
-          <Error>
+          <ErrorAlert>
             {bankOptionErrorReason ? (
               <Trans>
                 Failed loading available banks:{' '}
@@ -279,7 +279,7 @@ export function GoCardlessExternalMsgModal({
                 again.
               </Trans>
             )}
-          </Error>
+          </ErrorAlert>
         ) : (
           country &&
           (isBankOptionsLoading ? (

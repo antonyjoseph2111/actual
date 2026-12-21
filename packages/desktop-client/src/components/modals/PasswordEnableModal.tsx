@@ -10,7 +10,7 @@ import { send } from '@actual-app/core/platform/client/connection';
 import * as asyncStorage from '@actual-app/core/platform/server/asyncStorage';
 
 import { closeBudget } from '#budgetfiles/budgetfilesSlice';
-import { Error as ErrorAlert } from '#components/alerts';
+import { ErrorAlert } from '#components/alerts';
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import { FormField } from '#components/forms';
 import {

@@ -1,6 +1,6 @@
 import { Text } from '@actual-app/components/text';
 
-import { Error } from '#components/alerts';
+import { ErrorAlert } from '#components/alerts';
 import {
   GlobalConflictDetail,
   GlobalConflictTitle,
@@ -13,7 +13,7 @@ type ConflictBannerProps = {
 
 export function ConflictBanner({ conflict }: ConflictBannerProps) {
   return (
-    <Error
+    <ErrorAlert
       style={{
         padding: '8px 12px',
         margin: '12px 24px 0',
@@ -27,6 +27,6 @@ export function ConflictBanner({ conflict }: ConflictBannerProps) {
         </strong>{' '}
         <GlobalConflictDetail conflict={conflict} />
       </Text>
-    </Error>
+    </ErrorAlert>
   );
 }
