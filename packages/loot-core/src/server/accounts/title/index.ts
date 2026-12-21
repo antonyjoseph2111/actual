@@ -30,7 +30,7 @@ function parseMatch(match: string): string | null {
 
 export function title(
   str: string,
-  options: { special?: string[] } = { special: undefined },
+  options: { special?: string[] } = {},
 ): string {
   str = str
     .toLowerCase()
