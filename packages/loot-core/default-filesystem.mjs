@@ -39,7 +39,9 @@ function migrationFileNames() {
  * `PUBLIC_URL + 'data-file-index.txt'`, listing every file under `data/`.
  */
 export function buildDataFileIndex(names = migrationFileNames()) {
-  const migrations = names.map(name => `migrations/${name}`).sort();
+  const migrations = names
+    .map(name => `migrations/${name}`)
+    .sort((a, b) => a.localeCompare(b, 'en'));
   return ['default-db.sqlite', ...migrations].join('\n') + '\n';
 }
 
