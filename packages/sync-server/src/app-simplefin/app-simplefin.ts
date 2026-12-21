@@ -238,9 +238,12 @@ bankSync.post(
       console.log({ accountId, startDate });
       throw new Error('accountId and startDate arrays must be the same length');
     }
+    if (Array.isArray(startDate) && startDate.length === 0) {
+      throw new Error('accountId and startDate arrays must not be empty');
+    }
 
     const earliestStartDate = Array.isArray(startDate)
-      ? startDate.reduce((a, b) => (a < b ? a : b))
+      ? startDate.reduce((a, b) => (a < b ? a : b), startDate[0])
       : startDate;
     let results;
     try {
