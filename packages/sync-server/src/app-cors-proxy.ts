@@ -5,11 +5,7 @@ import { fetch } from 'undici';
 
 import { config } from './load-config';
 import { requestLoggerMiddleware } from './util/middlewares';
-import {
-  assertUrlAllowed,
-  createSsrfDispatcher,
-  isBlockedIp,
-} from './util/ssrf';
+import { isBlockedIp } from './util/ssrf';
 import { validateSession } from './util/validate-user';
 
 const debugSensitive = createDebug('actual-sensitive:cors-proxy');
@@ -129,7 +125,16 @@ function isUrlAllowed(targetUrl: string): boolean {
   }
 }
 
-const dispatcher = createSsrfDispatcher({});
+// Plugin repositories and their downloads are only served from these hosts
+const GITHUB_HOSTS = [
+  'github.com',
+  'api.github.com',
+  'codeload.github.com',
+  'raw.githubusercontent.com',
+  'media.githubusercontent.com',
+  'objects.githubusercontent.com',
+  'release-assets.githubusercontent.com',
+];
 const MAX_REDIRECTS = 20;
 const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
 // Same headers fetch drops when it follows a redirect to another origin
@@ -141,21 +146,25 @@ const CROSS_ORIGIN_HEADERS = [
 ];
 
 // Redirects are followed here rather than by fetch, so that every hop is checked
-// for private/local addresses and not only the allowlisted initial URL.
-async function fetchPublicUrl(
+// against the hosts above and not only the allowlisted initial URL.
+async function fetchFromGitHub(
   targetUrl: string,
   method: string,
   headers: Record<string, string>,
 ) {
   let currentUrl = new URL(targetUrl);
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    await assertUrlAllowed(currentUrl.href);
+    if (
+      !['http:', 'https:'].includes(currentUrl.protocol) ||
+      !GITHUB_HOSTS.includes(currentUrl.hostname)
+    ) {
+      throw new Error(`Blocked request to disallowed host: ${currentUrl.host}`);
+    }
 
     const response = await fetch(currentUrl.href, {
       method,
       headers,
       redirect: 'manual',
-      dispatcher,
     });
 
     const location = REDIRECT_STATUSES.includes(response.status)
@@ -268,7 +277,7 @@ app.use('/', async (req, res) => {
       );
     }
 
-    const response = await fetchPublicUrl(
+    const response = await fetchFromGitHub(
       url.href,
       methodNormalized,
       requestHeaders,
