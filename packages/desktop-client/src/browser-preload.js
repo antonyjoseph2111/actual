@@ -211,7 +211,7 @@ global.Actual = {
 
       input.onchange = e => {
         const file = e.target.files[0];
-        const filename = file.name.replace(/.*(\.[^.]*)/, 'file$1');
+        const filename = file.name.replace(/^.*(\.[^.]*)$/, 'file$1');
 
         if (file) {
           const reader = new FileReader();
