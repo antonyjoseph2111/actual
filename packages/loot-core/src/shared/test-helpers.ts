@@ -1,6 +1,20 @@
 import { logger } from '#platform/server/log';
 
-export let tracer: null | ReturnType<typeof execTracer> = null;
+let currentTracer = execTracer();
+
+export function resetTracer() {
+  currentTracer = execTracer();
+}
+
+export const tracer: ReturnType<typeof execTracer> = {
+  event: (...args) => currentTracer.event(...args),
+  wait: (...args) => currentTracer.wait(...args),
+  expectWait: (...args) => currentTracer.expectWait(...args),
+  expectNow: (...args) => currentTracer.expectNow(...args),
+  expect: (...args) => currentTracer.expect(...args),
+  start: () => currentTracer.start(),
+  end: () => currentTracer.end(),
+};
 
 function timeout<T extends Promise<unknown>>(promise: T, n: number) {
   let resolve: (response: string) => void;
@@ -14,10 +28,6 @@ function timeout<T extends Promise<unknown>>(promise: T, n: number) {
     }),
     timeoutPromise,
   ]);
-}
-
-export function resetTracer() {
-  tracer = execTracer();
 }
 
 export function execTracer<T>() {
