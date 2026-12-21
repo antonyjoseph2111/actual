@@ -80,7 +80,7 @@ app.get('/login-methods', (req, res) => {
 
 app.post('/login', authRateLimiter, async (req, res) => {
   const loginMethod = getLoginMethod(req);
-  console.log('Logging in via ' + loginMethod);
+  console.log('Logging in via ' + loginMethod.replace(/[\r\n]/g, ''));
   let tokenRes = null;
   switch (loginMethod) {
     case 'header': {
