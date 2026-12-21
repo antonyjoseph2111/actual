@@ -125,6 +125,69 @@ function isUrlAllowed(targetUrl: string): boolean {
   }
 }
 
+// Plugin repositories and their downloads are only served from these hosts
+const GITHUB_HOSTS = [
+  'github.com',
+  'api.github.com',
+  'codeload.github.com',
+  'raw.githubusercontent.com',
+  'media.githubusercontent.com',
+  'objects.githubusercontent.com',
+  'release-assets.githubusercontent.com',
+];
+const MAX_REDIRECTS = 20;
+const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
+// Same headers fetch drops when it follows a redirect to another origin
+const CROSS_ORIGIN_HEADERS = [
+  'authorization',
+  'proxy-authorization',
+  'cookie',
+  'host',
+];
+
+// Redirects are followed here rather than by fetch, so that every hop is checked
+// against the hosts above and not only the allowlisted initial URL.
+async function fetchFromGitHub(
+  targetUrl: string,
+  method: string,
+  headers: Record<string, string>,
+) {
+  let currentUrl = new URL(targetUrl);
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    if (
+      !['http:', 'https:'].includes(currentUrl.protocol) ||
+      !GITHUB_HOSTS.includes(currentUrl.hostname)
+    ) {
+      throw new Error(`Blocked request to disallowed host: ${currentUrl.host}`);
+    }
+
+    const response = await fetch(currentUrl.href, {
+      method,
+      headers,
+      redirect: 'manual',
+    });
+
+    const location = REDIRECT_STATUSES.includes(response.status)
+      ? response.headers.get('location')
+      : null;
+    if (!location) {
+      return response;
+    }
+    await response.body?.cancel();
+
+    const nextUrl = new URL(location, currentUrl);
+    if (nextUrl.origin !== currentUrl.origin) {
+      headers = Object.fromEntries(
+        Object.entries(headers).filter(
+          ([name]) => !CROSS_ORIGIN_HEADERS.includes(name.toLowerCase()),
+        ),
+      );
+    }
+    currentUrl = nextUrl;
+  }
+  throw new Error('Too many redirects');
+}
+
 app.use('/', async (req, res) => {
   // CORS preflight
   if (req.method === 'OPTIONS') {
@@ -214,10 +277,11 @@ app.use('/', async (req, res) => {
       );
     }
 
-    const response = await fetch(url.href, {
-      method: methodNormalized,
-      headers: requestHeaders,
-    });
+    const response = await fetchFromGitHub(
+      url.href,
+      methodNormalized,
+      requestHeaders,
+    );
 
     const contentType =
       response.headers.get('content-type') || 'application/octet-stream';
