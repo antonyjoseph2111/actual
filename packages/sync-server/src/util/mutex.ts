@@ -5,10 +5,12 @@ export const createMutex = (): (<A>(
 
   return <A>(operation: () => Promise<A>) =>
     new Promise<A>((resolve, reject) => {
-      mutex = mutex.finally(() => {
+      mutex = mutex.finally(async () => {
         try {
-          return operation().then(resolve, reject);
-        } catch {}
+          resolve(await operation());
+        } catch (error) {
+          reject(error);
+        }
       });
     });
 };
