@@ -162,9 +162,17 @@ export const BySaveAutomation = ({
         </SpaceBetween>
       )}
       <SpaceBetween align="center" gap={10} style={{ marginTop: 10 }}>
-        <FormField style={{ flex: TWO_UP_FIELD_FLEX }}>
+        <FormField
+          style={{
+            flex: TWO_UP_FIELD_FLEX,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+          }}
+        >
           <LabeledCheckbox
             id="by-spend-down-field"
+            style={{ flex: 'none' }}
             checked={spendDown}
             onChange={e =>
               dispatch(
@@ -176,56 +184,35 @@ export const BySaveAutomation = ({
               )
             }
           >
-            <span
-              style={{
-                marginLeft: 6,
-                fontSize: 12,
-                whiteSpace: 'nowrap',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-              }}
-            >
+            <span style={{ marginLeft: 6, fontSize: 12, whiteSpace: 'nowrap' }}>
               <Trans>Allow early spending</Trans>
-              {/* tooltip lives inside the checkbox label; stop the click
-                  from also toggling the checkbox */}
-              <span
-                onClick={e => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }}
-                onMouseDown={e => e.stopPropagation()}
-                style={{ display: 'inline-flex' }}
-              >
-                <Tooltip
-                  content={
-                    <View style={{ maxWidth: 280 }}>
-                      <Trans>
-                        Without this, spending before the target month leaves a
-                        gap that the next month's contribution has to make up.
-                        Turn this on to tell Actual spending is expected from a
-                        chosen month onwards, so it doesn't budget more to
-                        recover the shortfall.
-                      </Trans>
-                      <View style={{ marginTop: 6, fontStyle: 'italic' }}>
-                        <Trans>
-                          Example: budget for Christmas presents by December,
-                          with shopping starting in March.
-                        </Trans>
-                      </View>
-                    </View>
-                  }
-                  placement="top start"
-                >
-                  <SvgInformationCircle
-                    width={12}
-                    height={12}
-                    style={{ color: theme.pageTextLight, cursor: 'help' }}
-                  />
-                </Tooltip>
-              </span>
             </span>
           </LabeledCheckbox>
+          <Tooltip
+            content={
+              <View style={{ maxWidth: 280 }}>
+                <Trans>
+                  Without this, spending before the target month leaves a gap
+                  that the next month's contribution has to make up. Turn this
+                  on to tell Actual spending is expected from a chosen month
+                  onwards, so it doesn't budget more to recover the shortfall.
+                </Trans>
+                <View style={{ marginTop: 6, fontStyle: 'italic' }}>
+                  <Trans>
+                    Example: budget for Christmas presents by December, with
+                    shopping starting in March.
+                  </Trans>
+                </View>
+              </View>
+            }
+            placement="top start"
+          >
+            <SvgInformationCircle
+              width={12}
+              height={12}
+              style={{ color: theme.pageTextLight, cursor: 'help' }}
+            />
+          </Tooltip>
         </FormField>
       </SpaceBetween>
       {spendDown && (
