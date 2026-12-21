@@ -1283,7 +1283,9 @@ export function monteCarloConfigFromMeta(
       defaults.minimumSpending,
     ),
     spendingPhases: spendingPhases.length
-      ? spendingPhases.map(spendingPhaseFromMeta)
+      ? spendingPhases.map((phaseMeta, index) =>
+          spendingPhaseFromMeta(phaseMeta, index),
+        )
       : [createMonteCarloSpendingPhase('phase-1')],
     contributions: savedList(meta?.contributions).map(contributionFromMeta),
     incomeStreams: savedList(meta?.incomeStreams).map(incomeStreamFromMeta),
