@@ -977,12 +977,15 @@ class AccountInternal extends PureComponent<
         });
         break;
       }
-      case 'toggle-reconciled': {
-        const showReconciled = !this.state.showReconciled;
-        this.props.setShowReconciled(showReconciled);
-        this.setState({ showReconciled }, this.applySearch);
+      case 'toggle-reconciled':
+        this.setState(
+          state => ({ showReconciled: !state.showReconciled }),
+          () => {
+            this.props.setShowReconciled(this.state.showReconciled);
+            this.applySearch();
+          },
+        );
         break;
-      }
       case 'toggle-net-worth-chart':
         if (this.props.showNetWorthChart) {
           this.props.setShowNetWorthChart(false);
