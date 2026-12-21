@@ -15,7 +15,9 @@ export default {
     transaction.transactionAmount = {
       // Flip transaction amount sign
       ...transaction.transactionAmount,
-      amount: (-parseFloat(transaction.transactionAmount.amount)).toString(),
+      amount: (-Number.parseFloat(
+        transaction.transactionAmount.amount,
+      )).toString(),
     };
 
     return Fallback.normalizeTransaction(transaction, booked, editedTrans);
