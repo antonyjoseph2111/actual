@@ -817,7 +817,7 @@ export async function copyUntilYearEnd({
   const { createdMonths } = sheet.get().meta();
   const futureMonths = [...(createdMonths as Set<string>)]
     .filter(m => m > month && m <= yearEnd)
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
 
   await batchMessages(async () => {
     for (const futureMonth of futureMonths) {
