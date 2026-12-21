@@ -11,7 +11,7 @@ import * as asyncStorage from '@actual-app/core/platform/server/asyncStorage';
 import type { OpenIdConfig } from '@actual-app/core/types/models';
 
 import { closeBudget } from '#budgetfiles/budgetfilesSlice';
-import { Error } from '#components/alerts';
+import { ErrorAlert } from '#components/alerts';
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
 import { OpenIdForm } from '#components/manager/subscribe/OpenIdForm';
 import { useRefreshLoginMethods } from '#components/ServerContext';
@@ -108,7 +108,7 @@ export function OpenIDEnableModal({
               title={t('The current password will be disabled')}
             />
 
-            {error && <Error>{error}</Error>}
+            {error && <ErrorAlert>{error}</ErrorAlert>}
           </View>
         </>
       )}

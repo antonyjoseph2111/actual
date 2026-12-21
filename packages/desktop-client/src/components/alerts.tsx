@@ -101,7 +101,11 @@ export const Warning = ({ style, iconStyle, children }: ScopedAlertProps) => {
   );
 };
 
-export const Error = ({ style, iconStyle, children }: ScopedAlertProps) => {
+export const ErrorAlert = ({
+  style,
+  iconStyle,
+  children,
+}: ScopedAlertProps) => {
   return (
     <Alert
       icon={SvgExclamationOutline}

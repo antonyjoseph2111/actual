@@ -10,7 +10,7 @@ import { Toggle } from '@actual-app/components/toggle';
 import { View } from '@actual-app/components/view';
 import { send } from '@actual-app/core/platform/client/connection';
 
-import { Error } from '#components/alerts';
+import { ErrorAlert } from '#components/alerts';
 import { Link } from '#components/common/Link';
 import {
   Modal,
@@ -212,7 +212,7 @@ export const PluggyAiInitialiseModal = ({
               />
             </FormField>
 
-            {!isValid && <Error>{error}</Error>}
+            {!isValid && <ErrorAlert>{error}</ErrorAlert>}
           </View>
 
           <ModalButtons>

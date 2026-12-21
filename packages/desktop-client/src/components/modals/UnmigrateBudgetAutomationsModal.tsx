@@ -9,7 +9,7 @@ import { send } from '@actual-app/core/platform/client/connection';
 import type { CleanupTemplate } from '@actual-app/core/types/models/cleanup-templates';
 import type { Template } from '@actual-app/core/types/models/templates';
 
-import { Error as ErrorAlert } from '#components/alerts';
+import { ErrorAlert } from '#components/alerts';
 import { cleanupToNotes } from '#components/budget/goals/cleanupToNotes';
 import { Link } from '#components/common/Link';
 import { Modal, ModalCloseButton, ModalHeader } from '#components/common/Modal';
