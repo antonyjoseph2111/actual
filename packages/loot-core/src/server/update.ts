@@ -23,7 +23,7 @@ async function updateViews() {
   const { value: hash } = row || {};
 
   const views = makeViews(schema, schemaConfig);
-  const currentHash = createHash('md5').update(views).digest('hex');
+  const currentHash = createHash('sha256').update(views).digest('hex');
 
   if (hash !== currentHash) {
     db.execQuery(views);
