@@ -25,7 +25,7 @@ import type { TransactionHandlers } from '#server/transactions/app';
 import type { ApiHandlers } from './api-handlers';
 import type { ServerHandlers } from './server-handlers';
 
-export type Handlers = {} & ServerHandlers &
+export type Handlers = ServerHandlers &
   ApiHandlers &
   BudgetHandlers &
   DashboardHandlers &
