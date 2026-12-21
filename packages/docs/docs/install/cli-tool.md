@@ -37,6 +37,8 @@ actual-server [options]
 | `--config`          | Path to the config file.     |
 | `--reset-password`  | Reset your password          |
 
+The `--config` file must be inside the current directory or one of its subdirectories. To use a config file stored elsewhere, omit `--config` and set the [`ACTUAL_CONFIG_PATH`](../config/index.md#actual_config_path) and `ACTUAL_DATA_DIR` environment variables. This only works if the current directory has no `config.json`, and the `dataDir` key in the config file is not used.
+
 **Default values**
 
 If no `--config` option is set, Actual will search for a `config.json` file in the current directory. If it exists it will be used. If it doesn't exist, Actual will set a [Default Configuration](../config/index.md).

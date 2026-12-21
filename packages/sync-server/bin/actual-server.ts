@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { ParseArgsOptionsConfig } from 'node:util';
 
+import { resolveConfigPath } from '../src/util/config-path';
+
 // Replaced with the package version at build time, see vite.config.mts.
 declare const __APP_VERSION__: string;
 
@@ -38,7 +40,7 @@ if (values.help) {
       'usage: actual-server [options]',
       '',
       'options:',
-      '  --config           Path to config file',
+      '  --config           Path to config file in the current directory',
       '',
       '  -h --help          Print this list and exit.',
       '  -v --version       Print the version and exit.',
@@ -86,7 +88,17 @@ const setupDataDir = (dataDir?: string) => {
 };
 
 if (values.config) {
-  const configExists = existsSync(values.config);
+  const configPath = resolveConfigPath(values.config, process.cwd());
+
+  if (configPath === null) {
+    console.error(
+      `The config file must be inside the current directory. The path ${values.config} is not.`,
+    );
+
+    process.exit(1);
+  }
+
+  const configExists = existsSync(configPath);
 
   if (!configExists) {
     console.log(
@@ -96,8 +108,8 @@ if (values.config) {
     process.exit();
   } else {
     console.log(`Loading config from ${String(values.config)}`);
-    const configJson = JSON.parse(readFileSync(values.config, 'utf-8'));
-    process.env.ACTUAL_CONFIG_PATH = values.config;
+    const configJson = JSON.parse(readFileSync(configPath, 'utf-8'));
+    process.env.ACTUAL_CONFIG_PATH = configPath;
     setupDataDir(configJson.dataDir);
   }
 } else {
