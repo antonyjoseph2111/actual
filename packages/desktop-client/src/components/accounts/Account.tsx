@@ -349,7 +349,7 @@ class AccountInternal extends PureComponent<
     };
   }
 
-  async componentDidMount() {
+  componentDidMount() {
     const maybeRefetch = (tables: string[]) => {
       if (
         tables.includes('transactions') ||
