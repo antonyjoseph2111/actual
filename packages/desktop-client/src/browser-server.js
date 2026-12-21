@@ -56,6 +56,12 @@ const postMessageWithRetry = message => {
 
 let appInitFailureInterval;
 self.addEventListener('message', async event => {
+  // Messages from the page that owns this worker carry an empty origin. Ignore
+  // anything sent from a different one.
+  if (event.origin !== '' && event.origin !== self.location.origin) {
+    return;
+  }
+
   try {
     const msg = event.data;
     if (!hasInitialized) {
