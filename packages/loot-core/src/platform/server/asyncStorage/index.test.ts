@@ -19,6 +19,22 @@ describe('web async storage', () => {
     expect(await getItem('lastBudget')).toBeUndefined();
   });
 
+  test('rejects with the request error when reading an item fails', async () => {
+    const originalGet = IDBObjectStore.prototype.get;
+    const spy = vi
+      .spyOn(IDBObjectStore.prototype, 'get')
+      .mockImplementationOnce(function (this: IDBObjectStore, key) {
+        const request = originalGet.call(this, key);
+        this.transaction.abort();
+        return request;
+      });
+
+    await expect(getItem('lastBudget')).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    spy.mockRestore();
+  });
+
   test('reads, writes and removes several items at once', async () => {
     await multiSet([
       ['lastBudget', 'budget-2'],

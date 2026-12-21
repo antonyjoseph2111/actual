@@ -15,7 +15,7 @@ export const getItem: T.GetItem = async function (key) {
 
   return new Promise((resolve, reject) => {
     const req = objectStore.get(key);
-    req.onerror = e => reject(e);
+    req.onerror = () => reject(req.error);
     req.onsuccess = () => resolve(req.result);
   });
 };
