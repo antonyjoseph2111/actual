@@ -44,9 +44,20 @@ function getDatabase() {
 }
 
 function create(migrationName: string) {
-  const migrationsDir = getMigrationsDir();
+  const migrationsDir = path.resolve(getMigrationsDir());
+  const safeName = path.basename(migrationName);
+  if (safeName !== migrationName || migrationName.includes('..')) {
+    throw new Error(
+      'Invalid migration name: must not contain path traversal characters',
+    );
+  }
+
   const ts = Date.now();
-  const up = path.resolve(migrationsDir, ts + '_' + migrationName + '.sql');
+  const up = path.resolve(migrationsDir, `${ts}_${safeName}.sql`);
+
+  if (!up.startsWith(migrationsDir + path.sep)) {
+    throw new Error('Invalid migration path: path traversal detected');
+  }
 
   fs.writeFileSync(up, 'BEGIN TRANSACTION;\n\nCOMMIT;', 'utf8');
 }
