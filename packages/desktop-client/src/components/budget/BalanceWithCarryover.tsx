@@ -191,7 +191,7 @@ export function BalanceWithCarryover({
               />
             )}
 
-            {carryoverValue && (
+            {Boolean(carryoverValue) && (
               <CarryoverIndicatorComponent
                 style={getBalanceAmountStyle(balanceValue)}
               />

@@ -226,6 +226,13 @@ describe('BalanceWithCarryover goal progress ring', () => {
     },
   );
 
+  it('renders only the amount when the carryover value is zero', () => {
+    setSheetValues({ goal: null });
+    sheetValues['carryover-groceries'] = 0;
+    const container = renderBalance();
+    expect(container).toHaveTextContent(/^400\.00$/);
+  });
+
   it('reads as the amount followed by its status', () => {
     setSheetValues();
     renderBalance();
