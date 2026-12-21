@@ -41,8 +41,8 @@ export function extractIngItalyPayee(
     txType.includes('accredito') ||
     /\bAnagrafica Ordinante\b/i.test(remittance)
   ) {
-    const bonificoEntrataMatch = remittance.match(
-      /\bAnagrafica Ordinante\s+(.+?)(?:\s+Note:|$)/i,
+    const bonificoEntrataMatch = preNote.match(
+      /\bAnagrafica Ordinante\s+(.+)/i,
     );
     if (bonificoEntrataMatch?.[1]?.trim()) {
       return bonificoEntrataMatch[1].replace(/\s+/g, ' ').trim();
