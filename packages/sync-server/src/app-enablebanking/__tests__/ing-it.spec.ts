@@ -97,6 +97,22 @@ describe('ING Italy adapter (ing-it)', () => {
       expect(extractIngItalyPayee(tx)).toBe('MARIO ROSSI');
     });
 
+    it.each([
+      ['without a terminator', 'A favore di MARIO ROSSI'],
+      ['before a note', 'A favore di   MARIO   ROSSI   Note: affitto'],
+      [
+        'across a line break',
+        'A favore di MARIO\nROSSI IBAN beneficiario IT60',
+      ],
+    ])('extracts the outgoing transfer recipient %s', (_, remittance) => {
+      expect(
+        extractIngItalyPayee({
+          transaction_amount: { currency: 'EUR', amount: '-10.00' },
+          remittance_information: [remittance],
+        }),
+      ).toBe('MARIO ROSSI');
+    });
+
     it('does not treat "A favore di" inside incoming transfer notes as an outgoing transfer', () => {
       const tx: EnableBankingTransaction = {
         transaction_amount: { currency: 'EUR', amount: '50.00' },

@@ -27,11 +27,19 @@ export function extractIngItalyPayee(
   // 1. Bonifici in uscita
   // Placeholder: "A favore di <PAYEE>"
   if (txType.includes('uscita') || /\bA favore di\b/i.test(preNote)) {
-    const bonificoUscitaMatch = remittance.match(
-      /\bA favore di\s+(.+?)(?:\s+IBAN beneficiario\b|\s+Note:|$)/i,
-    );
-    if (bonificoUscitaMatch?.[1]?.trim()) {
-      return bonificoUscitaMatch[1].replace(/\s+/g, ' ').trim();
+    const prefix = /\bA favore di\s/i.exec(remittance);
+    if (prefix) {
+      // Cut at the first terminator instead of lazily matching up to it,
+      // which backtracks super-linearly on long runs of whitespace.
+      const payee = remittance
+        .slice(prefix.index + prefix[0].length)
+        .trimStart()
+        .split(/\sIBAN beneficiario\b|\sNote:/i)[0]
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (payee) {
+        return payee;
+      }
     }
   }
 
