@@ -1266,7 +1266,9 @@ export function monteCarloConfigFromMeta(
   const spendingPhases = savedList(meta?.spendingPhases);
   const taxBands = savedList(meta?.taxBands);
   return {
-    pots: pots.length ? pots.map(potFromMeta) : defaults.pots,
+    pots: pots.length
+      ? pots.map((potMeta, index) => potFromMeta(potMeta, index))
+      : defaults.pots,
     withdrawalStrategy: savedOption(
       meta?.withdrawalStrategy,
       WITHDRAWAL_STRATEGIES,
