@@ -13,6 +13,7 @@ export default defineConfig({
       'src/platform/server/fs/index.test.ts',
       'src/platform/server/fs/fs.web.test.ts',
       'src/platform/server/asyncStorage/index.test.ts',
+      'src/platform/server/connection/index.test.ts',
       'node_modules',
     ],
     onConsoleLog(log: string, type: 'stdout' | 'stderr'): boolean | void {

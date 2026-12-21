@@ -37,6 +37,12 @@ export const init: T.Init = function (serverChn, handlers) {
   serverChannel.addEventListener(
     'message',
     e => {
+      // A worker hears from its own page with an empty origin. A message that
+      // does name an origin has to come from the one the backend runs on
+      if (e.origin && e.origin !== self.location.origin) {
+        return;
+      }
+
       const data = e.data;
       const msg = typeof data === 'string' ? JSON.parse(data) : data;
 
