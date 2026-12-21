@@ -50,6 +50,15 @@ beforeEach(() => {
   authRateLimiter.resetKey('127.0.0.1');
 });
 
+describe('response headers', () => {
+  it('should not disclose the server framework', async () => {
+    const res = await request(app).get('/needs-bootstrap');
+
+    expect(res.statusCode).toEqual(200);
+    expect(res.headers).not.toHaveProperty('x-powered-by');
+  });
+});
+
 describe('auth rate limiting', () => {
   it('should return 429 after exceeding the rate limit on /login', async () => {
     for (let i = 0; i < 5; i++) {
