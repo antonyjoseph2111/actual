@@ -87,7 +87,7 @@ export function buildBalanceForecastChartData({
     // range, so a day-shaped start doesn't begin the chart at zero.
     const priorDate = Object.keys(combinedBalanceByDate)
       .filter(date => date < startDay)
-      .sort()
+      .sort((a, b) => a.localeCompare(b))
       .at(-1);
     let runningBalance =
       priorDate === undefined ? 0 : combinedBalanceByDate[priorDate];
