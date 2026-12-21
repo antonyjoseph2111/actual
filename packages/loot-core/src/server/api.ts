@@ -1488,7 +1488,7 @@ handlers['api/get-server-version'] = async function () {
 };
 
 export function installAPI(serverHandlers: ServerHandlers) {
-  const merged = Object.assign({}, serverHandlers, handlers);
+  const merged = Object.assign(serverHandlers, handlers);
   handlers = merged as Handlers;
   return merged;
 }

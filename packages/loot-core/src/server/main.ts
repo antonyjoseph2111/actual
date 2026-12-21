@@ -50,7 +50,7 @@ import { redo, undo } from './undo';
 
 // need to work around the type system here because the object
 // is /currently/ empty but we promise to fill it in later
-export let handlers = {} as unknown as Handlers;
+export const handlers = {} as unknown as Handlers;
 
 handlers['undo'] = mutator(async function () {
   return undo();
@@ -127,7 +127,7 @@ handlers['app-focused'] = async function () {
   }
 };
 
-handlers = installAPI(handlers) as Handlers;
+installAPI(handlers);
 
 // A hack for now until we clean up everything
 app.handlers = handlers;
