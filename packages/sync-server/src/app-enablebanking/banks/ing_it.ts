@@ -70,11 +70,19 @@ export function extractIngItalyPayee(
     txType.includes('accredito su carta') ||
     /\bpresso\b/i.test(remittance)
   ) {
-    const cardMatch = remittance.match(
-      /\bpresso\s+(.+?)(?:\s+-\s+Transazione\b|$)/i,
-    );
-    if (cardMatch?.[1]?.trim()) {
-      return cardMatch[1].replace(/\s+/g, ' ').trim();
+    const pressoMatch = /\bpresso\s/i.exec(remittance);
+    if (pressoMatch) {
+      // Cut off the " - Transazione ..." suffix in a separate step, as a single
+      // regex covering payee and suffix backtracks super-linearly.
+      const cardPayee = remittance
+        .slice(pressoMatch.index + pressoMatch[0].length)
+        .trimStart()
+        .split(/\s-\s+Transazione\b/i)[0]
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (cardPayee) {
+        return cardPayee;
+      }
     }
   }
 
