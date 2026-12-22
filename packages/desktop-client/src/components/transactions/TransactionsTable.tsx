@@ -1154,7 +1154,7 @@ const Transaction = memo(function Transaction({
     setSyncTransferDatePref(checked ? 'true' : 'false');
   const transferDateSyncSeq = useRef(0);
 
-  const onUpdate: TransactionUpdateFunction = async (name, value) => {
+  const onUpdate: TransactionUpdateFunction = (name, value) => {
     // Had some issues with this is called twice which is a problem now that we are showing a warning
     // modal if the transaction is locked. I added a boolean to guard against showing the modal twice.
     // I'm still not completely happy with how the cells update pre/post modal. Sometimes you have to
@@ -1196,33 +1196,37 @@ const Transaction = memo(function Transaction({
         transaction.transfer_id &&
         showReconciliationWarning === false
       ) {
-        const { data } = await aqlQuery(
-          q('transactions')
-            .filter({ id: transaction.transfer_id, reconciled: true })
-            .select('id'),
-        );
-        if ((data as TransactionEntity[]).length > 0) {
-          setShowReconciliationWarning(true);
-          dispatch(
-            pushModal({
-              modal: {
-                name: 'confirm-transaction-edit',
-                options: {
-                  onCancel: () => {
-                    setShowReconciliationWarning(false);
-                  },
-                  onConfirm: () => {
-                    setShowReconciliationWarning(false);
-                    onUpdateAfterConfirm(name, value);
-                  },
-                  confirmReason: 'batchEditWithReconciledTransfer',
-                },
-              },
-            }),
+        void (async () => {
+          const { data } = await aqlQuery(
+            q('transactions')
+              .filter({ id: transaction.transfer_id, reconciled: true })
+              .select('id'),
           );
-        } else {
-          onUpdateAfterConfirm(name, value);
-        }
+          if ((data as TransactionEntity[]).length > 0) {
+            setShowReconciliationWarning(true);
+            dispatch(
+              pushModal({
+                modal: {
+                  name: 'confirm-transaction-edit',
+                  options: {
+                    onCancel: () => {
+                      setShowReconciliationWarning(false);
+                    },
+                    onConfirm: () => {
+                      setShowReconciliationWarning(false);
+                      onUpdateAfterConfirm(name, value);
+                    },
+                    confirmReason: 'batchEditWithReconciledTransfer',
+                  },
+                },
+              }),
+            );
+          } else {
+            onUpdateAfterConfirm(name, value);
+          }
+        })().catch(error => {
+          console.error('Failed to check for a reconciled transfer:', error);
+        });
       } else {
         onUpdateAfterConfirm(name, value);
       }
