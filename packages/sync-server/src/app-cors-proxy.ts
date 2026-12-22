@@ -12,6 +12,7 @@ const debugSensitive = createDebug('actual-sensitive:cors-proxy');
 
 const app = express();
 
+app.disable('x-powered-by');
 app.use(express.json());
 app.use(requestLoggerMiddleware);
 app.use(

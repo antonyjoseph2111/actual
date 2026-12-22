@@ -193,6 +193,12 @@ describe('app-cors-proxy', () => {
       );
       expect(res.headers['access-control-max-age']).toBe('600');
     });
+
+    it('should not disclose the server framework', async () => {
+      const res = await request(app).options('/');
+
+      expect(res.headers).not.toHaveProperty('x-powered-by');
+    });
   });
 
   describe('URL parameter validation', () => {
