@@ -158,13 +158,13 @@ export const unlisten: T.Unlisten = function (name) {
   listeners.set(name, []);
 };
 
-async function closeSocket(onClose) {
+function closeSocket(onClose) {
   socketClient.onclose = () => {
     socketClient = null;
     onClose();
   };
 
-  await socketClient.close();
+  socketClient.close();
 }
 
 export const clearServer: T.ClearServer = async function () {
