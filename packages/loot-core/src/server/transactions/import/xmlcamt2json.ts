@@ -96,14 +96,14 @@ function getTxDtlsAmount(TxDtls: TxDtls): number | null {
   return Amt.length > 0 ? convertToNumberOrNull(Amt[0]._) : null;
 }
 
-function getDtOrDtTm(Date: DateRef | null): string | null {
-  if (!Date) {
+function getDtOrDtTm(dateRef: DateRef | null): string | null {
+  if (!dateRef) {
     return null;
   }
-  if ('DtTm' in Date) {
-    return Date.DtTm.slice(0, 10);
+  if ('DtTm' in dateRef) {
+    return dateRef.DtTm.slice(0, 10);
   }
-  return Date?.Dt;
+  return dateRef?.Dt;
 }
 
 function decodeXmlContent(content: Uint8Array): string {
