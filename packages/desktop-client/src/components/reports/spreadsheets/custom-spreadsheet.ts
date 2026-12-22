@@ -259,7 +259,7 @@ export function createCustomSpreadsheet({
         let perIntervalTotals = 0;
         const stacked: Record<string, number> = {};
 
-        groupByList.map(item => {
+        groupByList.forEach(item => {
           let stackAmounts = 0;
 
           const intervalAssets = filterHiddenItems(
@@ -321,8 +321,6 @@ export function createCustomSpreadsheet({
           stacked[item.id || item.name] = stackAmounts;
 
           perIntervalTotals += netAmounts;
-
-          return null;
         });
         perIntervalNetAssets = perIntervalTotals > 0 ? perIntervalTotals : 0;
         perIntervalNetDebts = perIntervalTotals < 0 ? perIntervalTotals : 0;
