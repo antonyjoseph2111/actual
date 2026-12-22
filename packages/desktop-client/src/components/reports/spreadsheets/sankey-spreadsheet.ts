@@ -149,7 +149,9 @@ function findDirectedCycle<NodeKey extends string>(
     nextChildIndex: number;
   };
 
-  for (const startNodeKey of Array.from(nodes).sort()) {
+  for (const startNodeKey of Array.from(nodes).sort((a, b) =>
+    a.localeCompare(b),
+  )) {
     if (state.get(startNodeKey)) continue;
 
     const path: NodeKey[] = [startNodeKey];
