@@ -16,7 +16,7 @@ export function registerHandlebarsHelpers() {
 
   function mathHelper(fn: (a: number, b: number) => number) {
     return (a: unknown, ...b: unknown[]) => {
-      return b.map(Number).reduce(fn, Number(a));
+      return b.map(Number).reduce((acc, value) => fn(acc, value), Number(a));
     };
   }
 
