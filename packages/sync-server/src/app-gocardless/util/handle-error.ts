@@ -10,13 +10,10 @@ export function handleError(
 ) {
   return (req: Request, res: Response) => {
     func(req, res).catch(err => {
-      console.log('Error', req.method, req.baseUrl + req.path);
-      debugSensitive(
-        'Error on %s %s: %O',
-        req.method,
-        req.baseUrl + req.path,
-        err,
-      );
+      // Line breaks in the path could be used to forge log entries
+      const path = (req.baseUrl + req.path).replace(/[\r\n]/g, '');
+      console.log('Error', req.method, path);
+      debugSensitive('Error on %s %s: %O', req.method, path, err);
       const errorDetails = getGoCardlessErrorDetails(err);
       res.send({
         status: 'ok',
