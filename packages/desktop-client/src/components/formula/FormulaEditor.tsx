@@ -509,10 +509,6 @@ function BadgeMenuPopover({
         overflowY: scrollable ? 'auto' : 'hidden',
         padding: scrollable ? 4 : 0,
       }}
-      onMouseDown={event => {
-        event.stopPropagation();
-      }}
-      onClick={event => event.stopPropagation()}
     >
       {children}
     </div>
