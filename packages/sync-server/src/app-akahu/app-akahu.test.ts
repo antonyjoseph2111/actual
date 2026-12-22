@@ -48,6 +48,15 @@ vi.mock('#util/middlewares', () => ({
     next(),
 }));
 
+describe('app-akahu', () => {
+  it('does not disclose the framework in response headers', async () => {
+    const res = await request(app).post('/status');
+
+    expect(res.status).toBe(200);
+    expect(res.headers).not.toHaveProperty('x-powered-by');
+  });
+});
+
 describe('app-akahu /transactions', () => {
   beforeEach(() => {
     vi.useFakeTimers();
