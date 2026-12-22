@@ -458,7 +458,7 @@ export async function deleteCategoryGroup(
 
 export async function insertCategory(
   category: WithRequired<Partial<DbCategory>, 'name' | 'cat_group'>,
-  { atEnd }: { atEnd?: boolean | undefined } = { atEnd: undefined },
+  { atEnd }: { atEnd?: boolean | undefined } = {},
 ): Promise<DbCategory['id']> {
   let sort_order;
 
