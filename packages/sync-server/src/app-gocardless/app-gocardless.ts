@@ -86,6 +86,7 @@ const LINK_PAGE_HTML = `<!doctype html>
 </html>`;
 
 const app = express();
+app.disable('x-powered-by');
 app.use(requestLoggerMiddleware);
 
 app.get('/link', function (req, res) {
