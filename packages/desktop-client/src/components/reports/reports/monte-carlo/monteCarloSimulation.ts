@@ -1304,7 +1304,7 @@ export function monteCarloConfigFromMeta(
     ),
     taxModel: savedOption(meta?.taxModel, TAX_MODELS, defaults.taxModel),
     taxBands: taxBands.length
-      ? taxBands.map(taxBandFromMeta)
+      ? taxBands.map((bandMeta, index) => taxBandFromMeta(bandMeta, index))
       : [createMonteCarloTaxBand('band-1')],
     currentAge: savedNumber(meta?.currentAge, defaults.currentAge),
     targetAge: savedNumber(meta?.targetAge, defaults.targetAge),
