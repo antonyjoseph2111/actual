@@ -321,7 +321,7 @@ const populateFileHierarchy = async function () {
   const paths: string[] = await new Promise((resolve, reject) => {
     // @ts-expect-error fix me
     req.onsuccess = e => resolve(e.target.result);
-    req.onerror = e => reject(e);
+    req.onerror = () => reject(req.error);
   });
 
   for (const path of paths) {
