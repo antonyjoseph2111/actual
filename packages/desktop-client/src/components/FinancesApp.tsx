@@ -188,7 +188,11 @@ export function FinancesApp() {
               button: {
                 title: t('Open changelog'),
                 action: () => {
-                  window.open('https://actualbudget.org/docs/releases');
+                  window.open(
+                    'https://actualbudget.org/docs/releases',
+                    '_blank',
+                    'noopener,noreferrer',
+                  );
                 },
               },
               onClose: () => {
