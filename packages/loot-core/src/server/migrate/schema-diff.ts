@@ -148,7 +148,7 @@ export function snapshotSchema(db: Database): SchemaSnapshot {
                 true,
               )
               .map(column => column.name)
-              .sort()
+              .sort((a, b) => a.localeCompare(b))
               .join(','),
           ),
       );
