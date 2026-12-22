@@ -205,7 +205,7 @@ export const unlisten: T.Unlisten = function (name) {
 export const initServer: T.InitServer = async function () {
   // initServer is used in tests to mock the server
 };
-export const serverPush: T.ServerPush = async function () {
+export const serverPush: T.ServerPush = function () {
   // serverPush is used in tests to mock the server
 };
 export const clearServer: T.ClearServer = async function () {
