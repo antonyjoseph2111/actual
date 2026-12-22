@@ -97,7 +97,6 @@ export const CONDITION_TYPES = {
           'no-empty-array',
           `oneOf must have an array value (field: ${fieldName})`,
         );
-        return value;
       }
       return value;
     },
