@@ -1285,7 +1285,9 @@ export function monteCarloConfigFromMeta(
     spendingPhases: spendingPhases.length
       ? spendingPhases.map(spendingPhaseFromMeta)
       : [createMonteCarloSpendingPhase('phase-1')],
-    contributions: savedList(meta?.contributions).map(contributionFromMeta),
+    contributions: savedList(meta?.contributions).map((contribution, index) =>
+      contributionFromMeta(contribution, index),
+    ),
     incomeStreams: savedList(meta?.incomeStreams).map(incomeStreamFromMeta),
     // A lump sum without an age has no year to land in, so it is dropped
     // rather than guessed
