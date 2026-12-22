@@ -23,7 +23,10 @@ export async function loadMigrationModules(
 ): Promise<Record<string, MigrationModule>> {
   const migrationsModules: Record<string, MigrationModule> = {};
 
-  for (const key of Object.keys(loaders).sort()) {
+  // Pin the locale so migration order never depends on the host's settings.
+  for (const key of Object.keys(loaders).sort((a, b) =>
+    a.localeCompare(b, 'en'),
+  )) {
     // Migration titles are persisted in .migrate. Keep their original .js
     // titles when source files are converted to TypeScript.
     const fileName = key
