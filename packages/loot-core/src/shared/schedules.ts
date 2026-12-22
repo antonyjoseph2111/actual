@@ -123,8 +123,9 @@ export function getScheduleOccurrenceMatchStartDate(
         occurrenceDate,
       );
       if (previousOccurrences.length > 0) {
-        const previous = previousOccurrences.reduce((latest, day) =>
-          day > latest ? day : latest,
+        const previous = previousOccurrences.reduce(
+          (latest, day) => (day > latest ? day : latest),
+          previousOccurrences[0],
         );
         const floor = monthUtils.addDays(previous, 1);
         if (floor > lookbackStart) {
