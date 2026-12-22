@@ -89,7 +89,8 @@ export const set = async function (store: IDBObjectStore, item: Data) {
   return new Promise((resolve, reject) => {
     const req = store.put(item);
     req.onsuccess = () => resolve(undefined);
-    req.onerror = e => reject(e);
+    req.onerror = () =>
+      reject(new Error('Failed to write to IndexedDB', { cause: req.error }));
   });
 };
 
