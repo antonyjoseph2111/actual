@@ -1,3 +1,4 @@
+import express from 'express';
 import request from 'supertest';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -28,6 +29,19 @@ const createSession = (userId, sessionToken) => {
 };
 
 const generateSessionToken = () => `token-${uuidv4()}`;
+
+describe('response headers', () => {
+  it('should not disclose the framework when mounted in the server', async () => {
+    const server = express();
+    server.disable('x-powered-by');
+    server.use('/admin', app);
+
+    const res = await request(server).get('/admin/owner-created/');
+
+    expect(res.statusCode).toEqual(200);
+    expect(res.headers).not.toHaveProperty('x-powered-by');
+  });
+});
 
 describe('disabled-user session revocation', () => {
   let adminUserId, adminSessionToken;
