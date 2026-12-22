@@ -461,6 +461,18 @@ function applyFormulaStringCompletion(value: string): Completion['apply'] {
   };
 }
 
+// Scans backwards instead of using an end-anchored regex, which backtracks
+// super-linearly on long identifiers.
+function getTrailingIdentifier(text: string) {
+  const trimmed = text.trimEnd();
+  let start = trimmed.length;
+  while (start > 0 && /[A-Za-z0-9_]/.test(trimmed[start - 1])) {
+    start -= 1;
+  }
+  // Identifiers cannot start with a digit
+  return trimmed.slice(start).replace(/^[0-9]+/, '');
+}
+
 function getActiveFunctionArgumentContext(text: string) {
   const stack: Array<{
     kind: 'function' | 'group' | 'array';
@@ -481,12 +493,10 @@ function getActiveFunctionArgumentContext(text: string) {
     }
 
     if (char === '(') {
-      const functionMatch = text
-        .slice(0, index)
-        .match(/([A-Za-z_][A-Za-z0-9_]*)\s*$/);
+      const functionName = getTrailingIdentifier(text.slice(0, index));
       stack.push({
-        kind: functionMatch ? 'function' : 'group',
-        name: functionMatch?.[1].toUpperCase(),
+        kind: functionName ? 'function' : 'group',
+        name: functionName ? functionName.toUpperCase() : undefined,
         argumentIndex: 0,
       });
       continue;
