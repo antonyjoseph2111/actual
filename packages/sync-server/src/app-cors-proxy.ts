@@ -77,7 +77,9 @@ function isUrlAllowed(targetUrl: string): boolean {
 
     // Block private/local IP addresses
     if (isBlockedIp(hostname)) {
-      console.warn(`Blocked request to private/localhost IP: ${hostname}`);
+      console.warn(
+        `Blocked request to private/localhost IP: ${hostname.replace(/[\r\n]/g, '')}`,
+      );
       return false;
     }
 
