@@ -234,7 +234,7 @@ export function ReconcileMenu({
                   locale,
                 ),
                 absoluteDate: formatDate(
-                  new Date(parseInt(account.last_reconciled ?? '0', 10)),
+                  new Date(Number.parseInt(account.last_reconciled ?? '0', 10)),
                   dateFormat,
                   { locale },
                 ),
