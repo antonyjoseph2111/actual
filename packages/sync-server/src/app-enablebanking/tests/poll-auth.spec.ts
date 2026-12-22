@@ -66,6 +66,8 @@ const app = express();
 // Mirror the production sync-server trust-proxy setup so req.ip honors
 // X-Forwarded-For from trusted upstreams.
 app.set('trust proxy', true);
+// As in production, so only the mounted handlers could add X-Powered-By.
+app.disable('x-powered-by');
 app.use(express.json());
 app.use('/', handlers);
 
@@ -85,6 +87,12 @@ describe('Enable Banking Express routes', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('does not disclose the framework in response headers', async () => {
+    const res = await request(app).post('/status').send({});
+
+    expect(res.headers).not.toHaveProperty('x-powered-by');
   });
 
   describe('POST /status', () => {
