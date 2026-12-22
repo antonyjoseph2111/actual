@@ -19,6 +19,22 @@ describe('web async storage', () => {
     expect(await getItem('lastBudget')).toBeUndefined();
   });
 
+  test('rejects with the request error when removing an item fails', async () => {
+    await setItem('lastBudget', 'budget-4');
+    // Adding over an existing key makes a real request fail
+    const spy = vi
+      .spyOn(IDBObjectStore.prototype, 'delete')
+      .mockImplementationOnce(function (this: IDBObjectStore) {
+        const request: IDBRequest = this.add('duplicate', 'lastBudget');
+        return request;
+      });
+
+    await expect(removeItem('lastBudget')).rejects.toMatchObject({
+      name: 'ConstraintError',
+    });
+    spy.mockRestore();
+  });
+
   test('reads, writes and removes several items at once', async () => {
     await multiSet([
       ['lastBudget', 'budget-2'],
