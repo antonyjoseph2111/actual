@@ -452,10 +452,6 @@ export function FormulaEditor({
             ),
             width: TIMEFRAME_PICKER_WIDTH,
           }}
-          onMouseDown={event => {
-            event.stopPropagation();
-          }}
-          onClick={event => event.stopPropagation()}
         >
           <MonthPickerPanel
             value={timeframePicker.month}
