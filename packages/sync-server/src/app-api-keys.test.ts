@@ -61,6 +61,12 @@ describe('API key lifecycle', () => {
     return request(app).post('/').set('X-ACTUAL-TOKEN', token).send(body);
   }
 
+  it('does not disclose the framework in responses', async () => {
+    const res = await request(app).get('/').set('X-ACTUAL-TOKEN', session);
+    expect(res.status).toBe(200);
+    expect(res.headers).not.toHaveProperty('x-powered-by');
+  });
+
   it('returns the secret only at creation and stores its digest', async () => {
     const created = await createKey(session, {
       name: ' Import ',
