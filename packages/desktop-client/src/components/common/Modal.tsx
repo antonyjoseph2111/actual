@@ -613,7 +613,7 @@ export function ModalTitle({
       onUpdate={_onTitleUpdate}
       onEnter={(value, e) => {
         e.preventDefault();
-        _onTitleUpdate?.(value);
+        _onTitleUpdate(value);
       }}
     />
   ) : (
