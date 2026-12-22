@@ -16,7 +16,7 @@ const SDD_PREFIX = 'ADDEBITO SDD';
 const BOLLETTINO_MARKER = 'CREDITORE:';
 
 const BONIFICO_ORIGINATOR_REGEX =
-  /o\/c:\s*([A-Z0-9\s.'/&-]+?)(?:ABI|BIC|IBAN|a favore di|Num|EUR|$)/i;
+  /o\/c:\s*([A-Z0-9.'/&-][A-Z0-9\s.'/&-]*?)(?:ABI|BIC|IBAN|a favore di|Num|EUR|$)/i;
 const SDD_PAYEE_REGEX = /ADDEBITO SDD\s+([A-Z0-9\s.'/&-]+?)(?:N:|ID:|$)/i;
 const BOLLETTINO_PAYEE_REGEX = /CREDITORE:\s*([A-Z0-9\s.'/&-]+)/i;
 
