@@ -38,6 +38,17 @@ async function databaseBytes(): Promise<Uint8Array> {
 }
 
 describe('web filesystem (sqlite-wasm storage)', () => {
+  it('rejects a failed IndexedDB read with an Error', async () => {
+    const { trans, store } = idb.getStore(await idb.openDatabase(), 'files');
+    const read = idb.get(store, '/documents/foo.txt');
+    trans.abort();
+
+    await expect(read).rejects.toMatchObject({
+      message: 'indexeddb-failure: Could not read from IndexedDB',
+      cause: { name: 'AbortError' },
+    });
+  });
+
   it('stores persisted files in IndexedDB and transient files in memory', async () => {
     await init({ storage: 'memory-idb' });
 
