@@ -29,14 +29,20 @@ export default {
 
     if (transaction.additionalInformation) {
       const additionalInformationObject: Record<string, string> = {};
-      const additionalInfoRegex = /(, )?([^:]+): ((\[.*?\])|([^,]*))/g;
+      // The part after the key is optional so that the key never backtracks.
+      // Matches without a value are skipped below.
+      const additionalInfoRegex = /([^:]+)(?::(?: (\[.*?\]|[^,]*))?)?/g;
       const matches =
         transaction.additionalInformation.matchAll(additionalInfoRegex);
       if (matches) {
         let creditorNameFromNarrative; // Possible value for creditorName
         for (const match of matches) {
-          const key = match[2].trim();
-          let value = (match[4] || match[5]).trim();
+          if (match[2] === undefined) {
+            continue;
+          }
+          // Drop the ", " separating this pair from the previous one
+          const key = match[1].replace(/^, (?=[^])/, '').trim();
+          let value = match[2].trim();
           if (key === 'narrative') {
             // Set narrativeName to the first element in the "narrative" array.
             const first_value = value.matchAll(/'(.+?)'/g)?.next().value;
