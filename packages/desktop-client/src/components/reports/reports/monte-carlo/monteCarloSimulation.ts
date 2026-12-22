@@ -1291,7 +1291,7 @@ export function monteCarloConfigFromMeta(
     // rather than guessed
     lumpSums: savedList(meta?.lumpSums)
       .filter(hasLumpSumAge)
-      .map(lumpSumFromMeta),
+      .map((lumpSumMeta, index) => lumpSumFromMeta(lumpSumMeta, index)),
     // Null is a setting of its own (flat withdrawals), so only a missing
     // or unusable value takes the default
     inflationMean:
