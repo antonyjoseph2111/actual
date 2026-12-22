@@ -81,7 +81,13 @@ export const get = async function (
     req.onsuccess = () => {
       resolve(req.result);
     };
-    req.onerror = e => reject(e);
+    req.onerror = () => {
+      reject(
+        new Error('indexeddb-failure: Could not read from IndexedDB', {
+          cause: req.error,
+        }),
+      );
+    };
   });
 };
 
