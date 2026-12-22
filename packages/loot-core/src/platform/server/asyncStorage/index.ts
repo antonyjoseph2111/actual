@@ -28,7 +28,8 @@ export const setItem: T.SetItem = async function (key, value) {
 
   void new Promise((resolve, reject) => {
     const req = objectStore.put(value, key);
-    req.onerror = e => reject(e);
+    req.onerror = () =>
+      reject(req.error ?? new Error('Failed to write to async storage'));
     req.onsuccess = () => resolve(undefined);
     transaction.commit();
   });
