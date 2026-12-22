@@ -18,9 +18,13 @@ export default {
 
     // Remove clutter to extract the payee from remittanceInformationUnstructured ...
     // ... when not otherwise provided.
-    const payeeName = infoArray
-      .map(el => el.match(/^(?:.*\*)?(.+),PAS\d+$/))
+    const cardPayee = infoArray
+      .map(el => el.match(/^(.+),PAS\d+$/))
       .find(match => match)?.[1];
+    // Drop any "...*" prefix, always keeping at least one character
+    const payeeName = cardPayee?.slice(
+      cardPayee.slice(0, -1).lastIndexOf('*') + 1,
+    );
 
     editedTrans.debtorName = transaction.debtorName || payeeName;
     editedTrans.creditorName = transaction.creditorName || payeeName;
