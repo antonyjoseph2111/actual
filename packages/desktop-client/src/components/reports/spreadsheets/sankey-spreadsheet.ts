@@ -137,6 +137,12 @@ type DirectedGraphChildren<NodeKey extends string> = (
   nodeKey: NodeKey,
 ) => Iterable<NodeKey>;
 
+// Code unit order, so cycle detection does not depend on the user's locale
+function compareNodeKeys(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
 function findDirectedCycle<NodeKey extends string>(
   nodes: Iterable<NodeKey>,
   getChildren: DirectedGraphChildren<NodeKey>,
@@ -149,7 +155,7 @@ function findDirectedCycle<NodeKey extends string>(
     nextChildIndex: number;
   };
 
-  for (const startNodeKey of Array.from(nodes).sort()) {
+  for (const startNodeKey of Array.from(nodes).sort(compareNodeKeys)) {
     if (state.get(startNodeKey)) continue;
 
     const path: NodeKey[] = [startNodeKey];
@@ -157,7 +163,7 @@ function findDirectedCycle<NodeKey extends string>(
     const stack: SearchFrame[] = [
       {
         nodeKey: startNodeKey,
-        children: Array.from(getChildren(startNodeKey)).sort(),
+        children: Array.from(getChildren(startNodeKey)).sort(compareNodeKeys),
         nextChildIndex: 0,
       },
     ];
@@ -196,7 +202,7 @@ function findDirectedCycle<NodeKey extends string>(
       path.push(childKey);
       stack.push({
         nodeKey: childKey,
-        children: Array.from(getChildren(childKey)).sort(),
+        children: Array.from(getChildren(childKey)).sort(compareNodeKeys),
         nextChildIndex: 0,
       });
     }
