@@ -33,7 +33,7 @@ import type { NewBudgetDraft } from './CreateBudget';
 import { ServerURL } from './ServerURL';
 import { Bootstrap } from './subscribe/Bootstrap';
 import { ChangePassword } from './subscribe/ChangePassword';
-import { Error } from './subscribe/Error';
+import { ErrorScreen } from './subscribe/Error';
 import { Login } from './subscribe/Login';
 import { OpenIdCallback } from './subscribe/OpenIdCallback';
 import { WelcomeScreen } from './WelcomeScreen';
@@ -243,7 +243,7 @@ export function ManagementApp() {
             <Routes>
               <Route path="/login" element={<Login />} />
               <Route path="/openid-cb" element={<OpenIdCallback />} />
-              <Route path="/error" element={<Error />} />
+              <Route path="/error" element={<ErrorScreen />} />
               <Route path="/config-server" element={<ConfigServer />} />
               <Route path="/bootstrap" element={<Bootstrap />} />
               {multiuserEnabled && (

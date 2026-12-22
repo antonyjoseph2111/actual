@@ -20,7 +20,7 @@ function getErrorMessage(reason) {
   }
 }
 
-export function Error() {
+export function ErrorScreen() {
   const navigate = useNavigate();
   const location = useLocation();
   const { error } = (location.state || {}) as { error? };

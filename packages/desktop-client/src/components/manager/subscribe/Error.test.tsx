@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { Error as ErrorScreen } from './Error';
+import { ErrorScreen } from './Error';
 
 // Regression test for https://github.com/actualbudget/actual/issues/7026:
 // with the app served from the service worker cache, "Try again" used to stay
