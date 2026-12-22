@@ -48,7 +48,7 @@ export default {
       let start_idx = idx;
       let codepoints = [];
       while (idx !== -1) {
-        codepoints.push(parseInt(str.slice(idx + 2, idx + 6), 16));
+        codepoints.push(Number.parseInt(str.slice(idx + 2, idx + 6), 16));
         const next_idx = str.indexOf('\\U', idx + 6);
         if (next_idx === idx + 6) {
           idx = next_idx;
