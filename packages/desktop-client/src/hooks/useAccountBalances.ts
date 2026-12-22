@@ -16,7 +16,9 @@ export function useAccountBalances(
   const [balances, setBalances] = useState<Record<string, number | null>>({});
 
   // Re-bind only when the set of accounts actually changes
-  const bindingKey = [...new Set(accountIds)].sort().join(',');
+  const bindingKey = [...new Set(accountIds)]
+    .sort((a, b) => a.localeCompare(b))
+    .join(',');
 
   useLayoutEffect(() => {
     if (bindingKey === '') {
