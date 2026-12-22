@@ -87,7 +87,9 @@ function getDefaultWeeklyStart(entries: AutomationEntry[]): string {
   }
 
   const earliest =
-    starts.length > 0 ? starts.reduce((a, b) => (a < b ? a : b)) : null;
+    starts.length > 0
+      ? starts.reduce((a, b) => (a < b ? a : b), starts[0])
+      : null;
 
   return earliest ?? dayFromDate(firstDayOfMonth(new Date()));
 }
