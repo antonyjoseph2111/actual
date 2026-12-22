@@ -39,6 +39,15 @@ const app = express();
 app.use(express.json());
 app.use('/', handlers);
 
+describe('response headers', () => {
+  it('does not disclose the framework', async () => {
+    const res = await request(handlers).get('/link');
+
+    expect(res.status).toBe(200);
+    expect(res.headers).not.toHaveProperty('x-powered-by');
+  });
+});
+
 describe('/create-web-token', () => {
   const createRequisition = vi.mocked(goCardlessService.createRequisition);
 
