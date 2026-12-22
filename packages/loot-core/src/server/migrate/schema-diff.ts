@@ -81,7 +81,7 @@ function checkClauses(sql: string): string[] {
     }
     clauses.push(normalizeCheckExpression(sql.slice(start, i - 1)));
   }
-  return clauses.sort();
+  return clauses.sort((a, b) => a.localeCompare(b));
 }
 
 // table -> its columns and constraints, from schema introspection
