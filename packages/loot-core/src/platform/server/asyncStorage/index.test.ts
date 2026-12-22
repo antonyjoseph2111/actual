@@ -36,6 +36,22 @@ describe('web async storage', () => {
     });
   });
 
+  test('rejects with the request error when an item cannot be stored', async () => {
+    await setItem('lastBudget', 'budget-4');
+    // `add` fails for an existing key, which makes the request emit an error
+    const put = vi
+      .spyOn(IDBObjectStore.prototype, 'put')
+      .mockImplementation(function (this: IDBObjectStore, value, key) {
+        return this.add(value, key);
+      });
+
+    await expect(multiSet([['lastBudget', 'budget-5']])).rejects.toMatchObject({
+      name: 'ConstraintError',
+    });
+
+    put.mockRestore();
+  });
+
   test('reopens the database after it was closed', async () => {
     await setItem('lastBudget', 'budget-3');
     await closeDatabase();

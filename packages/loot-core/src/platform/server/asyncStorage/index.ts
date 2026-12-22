@@ -93,7 +93,8 @@ export const multiSet: T.MultiSet = async function (keyValues) {
     keyValues.map(([key, value]) => {
       return new Promise((resolve, reject) => {
         const req = objectStore.put(value, key);
-        req.onerror = e => reject(e);
+        req.onerror = () =>
+          reject(req.error ?? new Error(`Failed to store ${key}`));
         req.onsuccess = () => resolve(undefined);
       });
     }),
