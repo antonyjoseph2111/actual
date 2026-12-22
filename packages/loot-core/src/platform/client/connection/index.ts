@@ -202,7 +202,7 @@ export const unlisten: T.Unlisten = function (name) {
   listeners.set(name, []);
 };
 
-export const initServer: T.InitServer = async function () {
+export const initServer: T.InitServer = function () {
   // initServer is used in tests to mock the server
 };
 export const serverPush: T.ServerPush = async function () {
