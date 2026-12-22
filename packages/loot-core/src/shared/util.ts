@@ -610,9 +610,7 @@ export function sortByKey<T>(arr: T[], key: keyof T): T[] {
 export function tsToRelativeTime(
   ts: string | null,
   locale: Locale,
-  options: {
-    capitalize: boolean;
-  } = { capitalize: false },
+  { capitalize = false }: { capitalize?: boolean } = {},
 ): string {
   if (!ts) return 'Unknown';
 
@@ -620,7 +618,7 @@ export function tsToRelativeTime(
 
   let distance = formatDistanceToNow(parsed, { addSuffix: true, locale });
 
-  if (options.capitalize) {
+  if (capitalize) {
     distance = distance.charAt(0).toUpperCase() + distance.slice(1);
   }
 
