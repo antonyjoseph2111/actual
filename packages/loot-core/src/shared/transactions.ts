@@ -254,15 +254,19 @@ export function addSplitTransaction(
     if (!trans.is_parent) {
       return trans;
     }
-    const prevSub = last(trans.subtransactions || []);
-    trans.subtransactions?.push(
-      makeChild(trans, {
-        amount: 0,
-        payee: prevSub?.payee ?? trans.payee,
-        sort_order: num(prevSub && prevSub.sort_order) - 1,
-      }),
-    );
-    return trans;
+    const subtransactions = trans.subtransactions || [];
+    const prevSub = last(subtransactions);
+    return {
+      ...trans,
+      subtransactions: [
+        ...subtransactions,
+        makeChild(trans, {
+          amount: 0,
+          payee: prevSub?.payee ?? trans.payee,
+          sort_order: num(prevSub && prevSub.sort_order) - 1,
+        }),
+      ],
+    };
   });
 }
 
