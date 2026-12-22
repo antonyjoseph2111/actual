@@ -35,7 +35,7 @@ export const AccountRow = memo(
       capitalize: true,
     });
     const lastSyncDateTime = formatDate(
-      new Date(parseInt(account.last_sync ?? '0', 10)),
+      new Date(Number.parseInt(account.last_sync ?? '0', 10)),
       'MMM d, yyyy, HH:mm:ss',
       { locale },
     );
