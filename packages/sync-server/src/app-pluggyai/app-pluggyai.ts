@@ -17,6 +17,7 @@ import { pluggyaiService } from './pluggyai-service';
 type PluggyTransaction = Transaction & { sandbox?: boolean };
 
 const app = express();
+app.disable('x-powered-by');
 export { app as handlers };
 app.use(requestLoggerMiddleware);
 app.use(express.json());
