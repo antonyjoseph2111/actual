@@ -28,7 +28,7 @@ import Fallback from './integration-bank';
  * `remittanceInformationUnstructuredArray` was always a single element equal to
  * `remittanceInformationUnstructured`.
  */
-const CARD_PAYMENT_MERCHANT = /^Transakcja kartą[^,]*,\s*(.+)$/is;
+const CARD_PAYMENT_MERCHANT = /^Transakcja kartą[^,]*,(.+)$/is;
 
 export default {
   ...Fallback,
