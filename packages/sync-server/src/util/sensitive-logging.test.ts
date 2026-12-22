@@ -94,6 +94,31 @@ it.each(['', 'actual:*', 'actual-sensitive:bank-sync'])(
   },
 );
 
+it('strips line breaks from the path logged by the shared bank handler', async () => {
+  const ordinary = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+  const app = express();
+  app.get(
+    '/callback',
+    (req, _res, next) => {
+      req.baseUrl = '/bank\r\nforged';
+      next();
+    },
+    handleError(async () => {
+      throw new Error('Provider rejected');
+    }),
+  );
+  try {
+    await request(app).get('/callback').expect(200);
+    expect(ordinary).toHaveBeenCalledWith(
+      'Error',
+      'GET',
+      '/bankforged/callback',
+    );
+  } finally {
+    ordinary.mockRestore();
+  }
+});
+
 it('does not log stored secret values even with all debugging enabled', () => {
   const previous = createDebug.disable();
   createDebug.enable('*');
