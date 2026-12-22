@@ -36,6 +36,21 @@ describe('web async storage', () => {
     });
   });
 
+  test('rejects with the request error when removing items fails', async () => {
+    const error = new DOMException('Delete failed', 'UnknownError');
+    const spy = vi
+      .spyOn(IDBObjectStore.prototype, 'delete')
+      .mockImplementationOnce(() => {
+        const request = { error, onerror: null as (() => void) | null };
+        queueMicrotask(() => request.onerror?.());
+        return request as unknown as IDBRequest<undefined>;
+      });
+
+    await expect(multiRemove(['lastBudget'])).rejects.toBe(error);
+
+    spy.mockRestore();
+  });
+
   test('reopens the database after it was closed', async () => {
     await setItem('lastBudget', 'budget-3');
     await closeDatabase();

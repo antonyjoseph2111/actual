@@ -113,7 +113,8 @@ export const multiRemove: T.MultiRemove = async function (keys) {
     keys.map(key => {
       return new Promise((resolve, reject) => {
         const req = objectStore.delete(key);
-        req.onerror = e => reject(e);
+        req.onerror = () =>
+          reject(req.error ?? new Error(`Failed to remove "${key}"`));
         req.onsuccess = () => resolve(undefined);
       });
     }),
