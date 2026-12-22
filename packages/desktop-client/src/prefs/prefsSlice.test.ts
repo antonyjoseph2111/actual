@@ -23,7 +23,6 @@ async function setup() {
     'preferences/get': async () => ({}),
     'save-global-prefs': async prefs => {
       storedGlobalPrefs = { ...storedGlobalPrefs, ...prefs };
-      return 'ok';
     },
     'load-global-prefs': async () => {
       const snapshot = storedGlobalPrefs;

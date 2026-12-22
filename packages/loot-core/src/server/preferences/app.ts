@@ -78,7 +78,7 @@ async function getSyncedPrefs(): Promise<SyncedPrefs> {
 
 async function saveGlobalPrefs(prefs: GlobalPrefs) {
   if (!prefs) {
-    return 'ok';
+    return;
   }
 
   if (prefs.maxMonths !== undefined) {
@@ -145,7 +145,6 @@ async function saveGlobalPrefs(prefs: GlobalPrefs) {
   if (prefs.showNewsFeed !== undefined) {
     await asyncStorage.setItem('showNewsFeed', prefs.showNewsFeed);
   }
-  return 'ok';
 }
 
 async function loadGlobalPrefs(): Promise<GlobalPrefs> {
