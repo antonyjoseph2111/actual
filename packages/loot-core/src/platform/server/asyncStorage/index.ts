@@ -61,7 +61,8 @@ export async function multiGet<K extends readonly (keyof GlobalPrefsJson)[]>(
       return new Promise<[K[number], GlobalPrefsJson[K[number]]]>(
         (resolve, reject) => {
           const req = objectStore.get(key);
-          req.onerror = e => reject(e);
+          req.onerror = () =>
+            reject(req.error ?? new Error(`Could not read ${key}`));
           req.onsuccess = e => {
             const target = e.target as IDBRequest<GlobalPrefsJson[K[number]]>;
             resolve([key, target.result]);
