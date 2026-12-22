@@ -43,8 +43,9 @@ type ProjectForecastDataParams = {
 };
 
 function maxDate(...dates: string[]) {
-  return dates.reduce((latest, current) =>
-    current > latest ? current : latest,
+  return dates.reduce(
+    (latest, current) => (current > latest ? current : latest),
+    '',
   );
 }
 
