@@ -43,6 +43,8 @@ type AkahuTransaction = {
 
 const app = express();
 export { app as handlers };
+// Mounted sub-apps set X-Powered-By themselves, whatever the parent app says.
+app.disable('x-powered-by');
 app.use(express.json());
 app.use(requestLoggerMiddleware);
 // SECURITY NOTE (intended behaviour - not a vulnerability):
