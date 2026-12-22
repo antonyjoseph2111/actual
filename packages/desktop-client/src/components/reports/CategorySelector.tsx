@@ -41,10 +41,7 @@ export function CategorySelector({
     });
   };
 
-  const selectAll: CategoryEntity[] = [];
-  categoryGroups.map(categoryGroup =>
-    filteredGroup(categoryGroup).map(category => selectAll.push(category)),
-  );
+  const selectAll: CategoryEntity[] = categoryGroups.flatMap(filteredGroup);
 
   if (selectedCategories === undefined) {
     selectedCategories = categoryGroups.flatMap(cg => cg.categories);
