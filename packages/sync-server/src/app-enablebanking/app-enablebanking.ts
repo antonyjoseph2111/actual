@@ -35,6 +35,8 @@ const debug = createDebug('actual:enable-banking:app');
 
 const app = express();
 export { app as handlers };
+// Sub-apps do not inherit this setting from the parent app.
+app.disable('x-powered-by');
 app.use(requestLoggerMiddleware);
 app.use(express.json());
 
