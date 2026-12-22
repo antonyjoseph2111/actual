@@ -421,7 +421,10 @@ export function AccountHeader({
                           ),
                           absoluteDate: formatDate(
                             new Date(
-                              parseInt(account.last_reconciled ?? '0', 10),
+                              Number.parseInt(
+                                account.last_reconciled ?? '0',
+                                10,
+                              ),
                             ),
                             dateFormat,
                             { locale },
