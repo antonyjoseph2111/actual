@@ -86,6 +86,16 @@ describe('ING Italy adapter (ing-it)', () => {
       expect(extractIngItalyPayee(tx)).toBe('ENEL ENERGIA SPA');
     });
 
+    it('extracts SDD payee across repeated spaces and line breaks', () => {
+      const tx: EnableBankingTransaction = {
+        transaction_amount: { currency: 'EUR', amount: '-65.40' },
+        remittance_information: [
+          'Addebito SDD CORE Creditor id.  IT00ABC123456789   ENEL  ENERGIA\r\nSPA   Id  Mandato MAND-98765',
+        ],
+      };
+      expect(extractIngItalyPayee(tx)).toBe('ENEL ENERGIA SPA');
+    });
+
     it('prioritizes wire transfer recipient over "presso" in transfer notes', () => {
       const tx: EnableBankingTransaction = {
         transaction_amount: { currency: 'EUR', amount: '-150.00' },

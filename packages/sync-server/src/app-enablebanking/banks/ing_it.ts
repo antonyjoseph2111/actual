@@ -55,11 +55,15 @@ export function extractIngItalyPayee(
     txType.includes('addebito diretto') ||
     /\bCreditor id\.\s/i.test(remittance)
   ) {
-    const sddMatch = remittance.match(
-      /\bCreditor id\.\s+\S+\s+(.+?)(?:\s+Id Mandato\b|\s+Debitore\b|\s+Rif\.|$)/i,
-    );
+    // Collapse whitespace first so the pattern needs no overlapping `\s+`
+    // quantifiers, which backtrack super-linearly on long runs of spaces.
+    const sddMatch = remittance
+      .replace(/\s+/g, ' ')
+      .match(
+        /\bCreditor id\. \S+ (.+?)(?: Id Mandato\b| Debitore\b| Rif\.|$)/i,
+      );
     if (sddMatch?.[1]?.trim()) {
-      return sddMatch[1].replace(/\s+/g, ' ').trim();
+      return sddMatch[1].trim();
     }
   }
 
