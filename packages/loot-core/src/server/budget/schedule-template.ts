@@ -412,8 +412,9 @@ export async function buildMonthlyOutflow(
     const nextDates = completedEntries.map(entry => entry.storedNextDate);
     const earliestNextDate = nextDates.includes(null)
       ? null
-      : nextDates.reduce((earliest, date) =>
-          date < earliest ? date : earliest,
+      : nextDates.reduce(
+          (earliest, date) => (date < earliest ? date : earliest),
+          nextDates[0],
         );
     const { data: completedPayments } = await aqlQuery(
       q('transactions')
