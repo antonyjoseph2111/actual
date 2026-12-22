@@ -42,7 +42,7 @@ export const removeItem: T.RemoveItem = async function (key) {
 
   return new Promise((resolve, reject) => {
     const req = objectStore.delete(key);
-    req.onerror = e => reject(e);
+    req.onerror = () => reject(req.error);
     req.onsuccess = () => resolve(undefined);
     transaction.commit();
   });
