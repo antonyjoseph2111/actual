@@ -13,6 +13,14 @@ function insertOpenIdAuth(extraData: ConfigParameter) {
   );
 }
 
+describe('response headers', () => {
+  it('does not disclose the framework', async () => {
+    const res = await request(app).get('/unknown');
+
+    expect(res.headers).not.toHaveProperty('x-powered-by');
+  });
+});
+
 describe('/config', () => {
   beforeEach(() => {
     openIdConfigRateLimiter.resetKey('127.0.0.1');
