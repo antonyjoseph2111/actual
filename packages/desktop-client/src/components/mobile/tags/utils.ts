@@ -2,7 +2,7 @@ export function sanitiseTagName(value: string) {
   return value
     .replace(/#/g, '')
     .trim()
-    .replace(/-*\s[\s-]*/g, '-');
+    .replace(/[\s-]+/g, run => (/\s/.test(run) ? '-' : run));
 }
 
 export function sanitiseTagNameInput(value: string) {
