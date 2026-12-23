@@ -170,7 +170,7 @@ export function AccountReconcileModal({
                     locale,
                   ),
                   absoluteDate: formatDate(
-                    new Date(parseInt(account.last_reconciled, 10)),
+                    new Date(Number.parseInt(account.last_reconciled, 10)),
                     dateFormat,
                     { locale },
                   ),
