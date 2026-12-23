@@ -42,7 +42,7 @@ export function EnableBankingInitialiseModal({
   // The mobile apps have no web origin, so the bank redirects to the server.
   const redirectBase =
     Platform.isNativeMobileApp && serverUrl
-      ? serverUrl.replace(/\/+$/, '')
+      ? serverUrl.replace(/(?<!\/)\/+$/, '')
       : window.location.origin;
   const [applicationId, setApplicationId] = useState('');
   const [secretKey, setSecretKey] = useState('');
