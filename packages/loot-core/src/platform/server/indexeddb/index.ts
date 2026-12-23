@@ -97,7 +97,8 @@ export const del = async function (store: IDBObjectStore, key: string) {
   return new Promise((resolve, reject) => {
     const req = store.delete(key);
     req.onsuccess = () => resolve(undefined);
-    req.onerror = e => reject(e);
+    req.onerror = () =>
+      reject(req.error ?? new Error('indexeddb-failure: Could not delete'));
   });
 };
 
