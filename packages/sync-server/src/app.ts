@@ -203,7 +203,7 @@ function sendServerStartedMessage(address: string) {
 
 export async function run() {
   const portVal = config.get('port');
-  const port = typeof portVal === 'string' ? parseInt(portVal) : portVal;
+  const port = typeof portVal === 'string' ? Number.parseInt(portVal) : portVal;
   const hostname = config.get('hostname');
   const openIdConfig = config?.getProperties()?.openId;
   if (
