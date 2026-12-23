@@ -58,7 +58,7 @@ export function AutomaticSyncSettings() {
     ['week', t('weeks')],
   ];
 
-  const customParts = minutesToParts(parseInt(currentInterval, 10));
+  const customParts = minutesToParts(Number.parseInt(currentInterval, 10));
 
   function onChangeInterval(value: string) {
     if (value === CUSTOM) {
