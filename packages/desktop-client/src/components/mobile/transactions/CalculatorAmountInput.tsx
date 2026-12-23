@@ -520,7 +520,7 @@ export const CalculatorAmountInput = memo(function CalculatorAmountInput({
 });
 
 // A number runs up to the nearest operator or parenthesis on either side
-const NUMBER_BEFORE = /[^-+*/^()]*$/;
+const NUMBER_BOUNDARY = /[-+*/^()]/;
 const NUMBER_END = /[-+*/^()]|$/;
 const SINGLE_NUMBER = /^-?[^-+*/^()]+$/;
 const TRAILING_OPERATORS = /[-+*/^(\s]+$/;
@@ -556,7 +556,8 @@ function formatNumberAtCaret(text: string, caret: number, inputType: string) {
 }
 
 function findNumber(text: string, from: number, to: number) {
-  const start = text.slice(0, from).search(NUMBER_BEFORE);
+  const head = text.slice(0, from);
+  const start = head.length - (head.split(NUMBER_BOUNDARY).pop() ?? '').length;
   return {
     start,
     end: to + text.slice(to).search(NUMBER_END),
