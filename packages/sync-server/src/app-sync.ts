@@ -45,6 +45,7 @@ import type { GroupId } from './util/paths';
 import { validateBudgetSession } from './util/validate-budget-session';
 
 const app = express();
+app.disable('x-powered-by');
 app.use((req, res, next) => {
   const supportsApiKey =
     (req.method === 'GET' &&
