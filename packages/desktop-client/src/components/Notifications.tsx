@@ -30,6 +30,38 @@ const MIN_OPACITY = 1; // Minimum opacity for stacked notifications
 const Y_OFFSET_PER_LEVEL = -20; // Vertical offset in pixels per stacked notification
 const BASE_Z_INDEX = 10; // Base z-index for notification stacking
 
+// Splits a paragraph around its `[text](href)` links, which end up at the odd
+// indices. Scans with `indexOf` so that unmatched brackets stay linear.
+function splitLinks(paragraph: string) {
+  const parts: string[] = [];
+  let partStart = 0;
+  let open = paragraph.indexOf('[');
+
+  while (open !== -1) {
+    const close = paragraph.indexOf(']', open + 1);
+    if (close === -1) {
+      break;
+    }
+    if (paragraph[close + 1] !== '(') {
+      open = paragraph.indexOf('[', close + 1);
+      continue;
+    }
+    const end = paragraph.indexOf(')', close + 2);
+    if (end === -1) {
+      break;
+    }
+    parts.push(
+      paragraph.slice(partStart, open),
+      paragraph.slice(open, end + 1),
+    );
+    partStart = end + 1;
+    open = paragraph.indexOf('[', partStart);
+  }
+
+  parts.push(paragraph.slice(partStart));
+  return parts;
+}
+
 function compileMessage(
   message: string,
   actions: Record<string, () => void>,
@@ -39,12 +71,12 @@ function compileMessage(
   return (
     <SpaceBetween direction="vertical" gap={10}>
       {message.split(/\n\n/).map((paragraph, idx) => {
-        const parts = paragraph.split(/(\[[^\]]*\]\([^)]*\))/g);
+        const parts = splitLinks(paragraph);
 
         return (
           <Text key={idx} style={{ lineHeight: '1.4em' }}>
             {parts.map((part, idx) => {
-              const match = part.match(/\[([^\]]*)\]\(([^)]*)\)/);
+              const match = part.match(/^\[([^\]]*)\]\(([^)]*)\)$/);
               if (match) {
                 const [_, text, href] = match;
 
