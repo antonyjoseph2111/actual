@@ -459,7 +459,19 @@ function serverDown(e: unknown, res: Response) {
   });
 }
 
-const ACCESS_KEY_FORMAT = /^.*\/\/.*:.*@.*$/;
+// A single line containing "//", then ":", then "@". Checked without a regex
+// so that the runtime stays linear for any input.
+function hasAccessKeyFormat(accessKey: string) {
+  if (/[\n\r\u2028\u2029]/.test(accessKey)) {
+    return false;
+  }
+  const slashes = accessKey.indexOf('//');
+  if (slashes === -1) {
+    return false;
+  }
+  const colon = accessKey.indexOf(':', slashes + 2);
+  return colon !== -1 && accessKey.indexOf('@', colon + 1) !== -1;
+}
 
 function parseAccessKey(accessKey: string) {
   let scheme = null;
@@ -468,7 +480,7 @@ function parseAccessKey(accessKey: string) {
   let username = null;
   let password = null;
   let baseUrl = null;
-  if (!accessKey || !ACCESS_KEY_FORMAT.test(accessKey)) {
+  if (!accessKey || !hasAccessKeyFormat(accessKey)) {
     console.log('Invalid SimpleFIN access key');
     throw new Error(`Invalid access key`);
   }
@@ -525,7 +537,7 @@ function isInvalidAccessKey(accessKey: unknown) {
   return (
     typeof accessKey !== 'string' ||
     isForbidden(accessKey) ||
-    !ACCESS_KEY_FORMAT.test(accessKey)
+    !hasAccessKeyFormat(accessKey)
   );
 }
 
