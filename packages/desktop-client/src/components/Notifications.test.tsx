@@ -10,6 +10,34 @@ import {
 import { Notifications } from './Notifications';
 
 describe('Notifications', () => {
+  it('renders markdown links inside a message', () => {
+    const store = createTestAppStore();
+    store.dispatch(
+      addNotification({
+        notification: {
+          id: 'test-links',
+          message:
+            'See [the docs](https://example.com) or [undo](#undo). [not a link] (x) [[y',
+        },
+      }),
+    );
+
+    const { container, getByText } = render(
+      <TestProviders store={store}>
+        <Notifications />
+      </TestProviders>,
+    );
+
+    expect(getByText('the docs')).toHaveAttribute(
+      'href',
+      'https://example.com',
+    );
+    expect(getByText('undo')).toBeInTheDocument();
+    expect(container).toHaveTextContent(
+      'See the docs or undo. [not a link] (x) [[y',
+    );
+  });
+
   it('includes safe-area-inset-bottom in the default bottom offset', () => {
     const store = createTestAppStore();
     store.dispatch(
