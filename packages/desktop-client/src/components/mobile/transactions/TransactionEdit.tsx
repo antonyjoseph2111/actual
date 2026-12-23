@@ -1699,7 +1699,7 @@ function TransactionEditUnconnected({
           id: 'temp',
           date: (() => {
             const dateParam = searchParams.get('date') || '';
-            if (!isNaN(Date.parse(dateParam))) {
+            if (!Number.isNaN(Date.parse(dateParam))) {
               return dateParam;
             }
             return lastTransaction?.date || monthUtils.currentDay();
