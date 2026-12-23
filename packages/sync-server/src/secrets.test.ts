@@ -141,6 +141,12 @@ describe('secretsService', () => {
       getAccountDb().mutate('DELETE FROM auth');
     });
 
+    it('does not disclose the framework in response headers', async () => {
+      const res = await request(app).get(`/${testSecretName}`);
+
+      expect(res.headers).not.toHaveProperty('x-powered-by');
+    });
+
     it('returns 401 if the user is not authenticated', async () => {
       secretsService.set(testSecretName, testSecretValue, testFileId);
       const res = await request(app).get(`/${testSecretName}`);

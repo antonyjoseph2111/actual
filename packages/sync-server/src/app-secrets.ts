@@ -12,6 +12,7 @@ import { isValidFileId } from './util/paths';
 const app = express();
 
 export { app as handlers };
+app.disable('x-powered-by');
 app.use(express.json());
 app.use(requestLoggerMiddleware);
 app.use(validateSessionMiddleware);
