@@ -22,7 +22,7 @@ function sgml2Xml(sgml) {
     .replace(/&/g, '&#038;') // Replace ampersands
     .replace(/&amp;/g, '&#038;')
     .replace(/>\s+</g, '><') // remove whitespace inbetween tag close/open
-    .replace(/\s+</g, '<') // remove whitespace before a close tag
+    .replace(/(?<!\s)\s+</g, '<') // remove whitespace before a close tag
     .replace(/>\s+/g, '>') // remove whitespace after a close tag
     .replace(/\.(?=[^<>]*>)/g, '') // Remove dots in tag names
     .replace(/<(\w+?)>([^<]+)/g, '<$1>$2</<added>$1>') // Add a new end-tags for the ofx elements
