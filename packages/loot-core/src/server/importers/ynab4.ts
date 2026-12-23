@@ -470,11 +470,12 @@ export function getBudgetName(filepath) {
   // Most budgets are named like "Budget~51938D82.ynab4" but sometimes
   // they are only "Budget.ynab4". We only want to grab the name
   // before the ~ if it exists.
-  const m = unixFilepath.match(/([^/~]+)[^/]*$/);
+  const filename = unixFilepath.slice(unixFilepath.lastIndexOf('/') + 1);
+  const m = filename.match(/[^~]+/);
   if (!m) {
     return null;
   }
-  return m[1];
+  return m[0];
 }
 
 function getFile(entries: string[], path: string) {
