@@ -56,7 +56,7 @@ export function initSqlite3({
   baseURL = process.env.PUBLIC_URL,
   wasmBinary = wasmBinaryOverride,
 }: InitOptions = {}): Promise<Sqlite3Static> {
-  if (initPromise) {
+  if (initPromise !== null) {
     return initPromise;
   }
 
