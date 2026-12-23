@@ -101,7 +101,9 @@ handlers['set-server-url'] = async function ({ url, validate = true }) {
   if (url == null) {
     await asyncStorage.removeItem('user-token');
   } else {
-    url = url.replace(/\/+$/, '');
+    while (url.endsWith('/')) {
+      url = url.slice(0, -1);
+    }
 
     if (validate) {
       // Validate the server is running
