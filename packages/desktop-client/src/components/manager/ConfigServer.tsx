@@ -69,7 +69,7 @@ export function ElectronServerConfig({
     }
 
     if (
-      isNaN(electronServerPort) ||
+      Number.isNaN(electronServerPort) ||
       electronServerPort <= 0 ||
       electronServerPort > 65535
     ) {
