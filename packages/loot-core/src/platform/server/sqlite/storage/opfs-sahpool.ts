@@ -398,7 +398,7 @@ export function createOpfsStore({
     fileName: string,
   ): Promise<boolean> {
     const inFlight = importing.get(path);
-    if (inFlight) {
+    if (inFlight !== undefined) {
       return inFlight;
     }
     const promise = importExistingOnce(pool, path, fileName).finally(() => {
