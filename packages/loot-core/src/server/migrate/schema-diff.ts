@@ -33,11 +33,13 @@ function normalizeSql(sql: string): string {
   return sql.replace(/\s+/g, ' ').trim();
 }
 
-// Quoted literals/identifiers (doubled quotes are escapes) and comments.
-// The input is well-formed SQL from sqlite_master, so unterminated
-// quotes/comments can't occur.
+// Quoted literals/identifiers and comments. A doubled-quote escape matches
+// as two adjacent quoted runs, which covers the same text. The input is
+// well-formed SQL from sqlite_master, so unterminated quotes/comments can't
+// occur; closers are optional only so that a match never fails after its
+// opener and rescans the rest of the input (quadratic backtracking).
 const NON_CODE =
-  /'(?:[^']|'')*'|"(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]*\]|--[^\n]*|\/\*[\s\S]*?\*\//g;
+  /'[^']*'?|"[^"]*"?|`[^`]*`?|\[[^\]]*\]?|--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/g;
 
 // Lowercases SQL tokens outside quoted literals/comments so formatting
 // and keyword case differences don't register as CHECK changes, while
