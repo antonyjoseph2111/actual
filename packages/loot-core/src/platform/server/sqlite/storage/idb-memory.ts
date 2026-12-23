@@ -388,7 +388,7 @@ export function createMemoryIdbStore({
       // A database being opened is read from it once it is, like an open
       // one, rather than loaded a second time
       const inFlight = opening.get(path);
-      if (inFlight) {
+      if (inFlight !== undefined) {
         return exportBytes(await inFlight);
       }
       await pendingWrites.get(path);
