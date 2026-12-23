@@ -217,7 +217,7 @@ bankSync.post(
         res.locals.allowGlobalBankSync,
       );
 
-      let startingBalance = parseInt(
+      let startingBalance = Number.parseInt(
         Math.round(account.balance * 100).toString(),
       );
       if (account.type === 'CREDIT') {
