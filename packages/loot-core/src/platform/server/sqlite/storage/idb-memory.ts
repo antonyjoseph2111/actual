@@ -253,7 +253,7 @@ export function createMemoryIdbStore({
 
   function open(path: string): Promise<WasmDatabase> {
     const inFlight = opening.get(path);
-    if (inFlight) {
+    if (inFlight !== undefined) {
       return inFlight;
     }
     const promise = openOnce(path).finally(() => {
