@@ -74,7 +74,7 @@ function TransactionListWithPreviews({
   const [hideReconciled] = useSyncedPref(`hide-reconciled-${account.id}`);
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const parsedReconcileAmount = parseInt(
+  const parsedReconcileAmount = Number.parseInt(
     searchParams.get('reconcile') ?? '',
     10,
   );
