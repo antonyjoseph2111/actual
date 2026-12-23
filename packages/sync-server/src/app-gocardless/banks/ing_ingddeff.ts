@@ -30,7 +30,7 @@ export default {
       if (diff) return diff;
       const idA = parseInt(a.transactionId ?? '');
       const idB = parseInt(b.transactionId ?? '');
-      if (!isNaN(idA) && !isNaN(idB)) return idB - idA;
+      if (!Number.isNaN(idA) && !Number.isNaN(idB)) return idB - idA;
       return 0;
     });
   },
