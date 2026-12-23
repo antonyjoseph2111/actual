@@ -54,7 +54,7 @@ const CONFIG_PANEL_CLASS = css({
 
 // on mobile, size fields to the touch-friendly standard, not the desktop height
 const MOBILE_TOUCH_FIELDS_CLASS = css({
-  [`@media (max-width: ${parseInt(tokens.breakpoint_small, 10) - 1}px)`]: {
+  [`@media (max-width: ${Number.parseInt(tokens.breakpoint_small, 10) - 1}px)`]: {
     '& input:not([type="checkbox"]):not([type="radio"]), & button[type="button"]:not([aria-pressed])':
       {
         minHeight: styles.mobileMinHeight,
