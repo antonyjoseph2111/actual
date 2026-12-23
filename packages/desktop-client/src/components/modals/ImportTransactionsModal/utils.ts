@@ -36,7 +36,7 @@ export function parseDate(
   }
 
   const dateGroups = (a: number, b: number) => (str: string) => {
-    const parts = str
+    const normalized = str
       .replace(/\bjan(\.|uary)?\b/i, '01')
       .replace(/\bfeb(\.|ruary)?\b/i, '02')
       .replace(/\bmar(\.|ch)?\b/i, '03')
@@ -48,10 +48,8 @@ export function parseDate(
       .replace(/\bsep(\.|t\.?|tember)?\b/i, '09')
       .replace(/\boct(\.|ober)?\b/i, '10')
       .replace(/\bnov(\.|ember)?\b/i, '11')
-      .replace(/\bdec(\.|ember)?\b/i, '12')
-      .replace(/^[^\d]+/, '')
-      .replace(/[^\d]+$/, '')
-      .split(/[^\d]+/);
+      .replace(/\bdec(\.|ember)?\b/i, '12');
+    const parts: string[] = normalized.match(/\d+/g) ?? [];
     if (parts.length >= 3) {
       return parts.slice(0, 3);
     }
