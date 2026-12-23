@@ -43,7 +43,7 @@ export default {
     editedTrans.creditorName = transaction.additionalInformation;
     transaction.transactionAmount = {
       // Flip transaction amount sign
-      amount: (-parseFloat(transaction.transactionAmount.amount)).toString(),
+      amount: (-Number.parseFloat(transaction.transactionAmount.amount)).toString(),
       currency: transaction.transactionAmount.currency,
     };
 
