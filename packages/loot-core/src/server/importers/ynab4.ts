@@ -508,7 +508,7 @@ export function parseFile(buffer: Buffer): YNAB4.YFull {
   const entries = Object.keys(zipped);
 
   let root = '';
-  const dirMatch = entries[0].match(/([^/]*\.ynab4)/);
+  const dirMatch = entries[0].match(/(?:^|\/)([^/]*\.ynab4)/);
   if (dirMatch) {
     root = dirMatch[1] + '/';
   }
