@@ -561,7 +561,7 @@ function findNumber(text: string, from: number, to: number) {
     start,
     end: to + text.slice(to).search(NUMBER_END),
     // A minus right after *, / or ^ is the operand's sign, not a subtraction
-    isFactor: /[*/^]\s*-?\s*$/.test(text.slice(0, start)),
+    isFactor: /[*/^]\s*(?:-\s*)?$/.test(text.slice(0, start)),
   };
 }
 
