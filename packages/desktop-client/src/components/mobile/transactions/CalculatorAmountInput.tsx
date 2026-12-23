@@ -277,7 +277,7 @@ export const CalculatorAmountInput = memo(function CalculatorAmountInput({
       setIosInitialInteraction(true);
       setExpression(text);
       // An expression ending in an operator ("1.00+") totals what comes before
-      const complete = text.replace(TRAILING_OPERATORS, '');
+      const complete = trimTrailingOperators(text);
       const amount = complete.trim() === '' ? 0 : evalArithmetic(complete);
       if (amount === null) {
         return;
@@ -523,8 +523,17 @@ export const CalculatorAmountInput = memo(function CalculatorAmountInput({
 const NUMBER_BEFORE = /[^-+*/^()]*$/;
 const NUMBER_END = /[-+*/^()]|$/;
 const SINGLE_NUMBER = /^-?[^-+*/^()]+$/;
-const TRAILING_OPERATORS = /[-+*/^(\s]+$/;
+const OPERATOR_OR_SPACE = /[-+*/^(\s]/;
 const NUMBER_CHAR = /[^-+*/^() ]/;
+
+// Scans back from the end, as an end-anchored regex backtracks on long runs
+function trimTrailingOperators(text: string) {
+  let end = text.length;
+  while (end > 0 && OPERATOR_OR_SPACE.test(text[end - 1])) {
+    end--;
+  }
+  return text.slice(0, end);
+}
 
 // Typed digits fill in from the cents, like the amount input this replaces:
 // 1, 2, 3 reads 1.23. A number right after *, / or ^ is left as typed, so
