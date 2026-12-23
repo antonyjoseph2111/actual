@@ -76,6 +76,8 @@ const dispatcher = createSsrfDispatcher(networkOptions);
 
 const app = express();
 export { app as handlers };
+// Sub-apps don't inherit this setting from the root app.
+app.disable('x-powered-by');
 app.use(requestLoggerMiddleware);
 app.use(express.json());
 // SECURITY NOTE (intended behaviour - not a vulnerability):

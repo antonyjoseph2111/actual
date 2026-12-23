@@ -94,6 +94,12 @@ describe('app-simplefin', () => {
     }
   });
 
+  it('does not disclose the framework in response headers', async () => {
+    const response = await post('/status');
+
+    expect(response.headers).not.toHaveProperty('x-powered-by');
+  });
+
   describe('/status', () => {
     it('reports configured when a real token is stored', async () => {
       secretsService.set(SecretName.simplefin_token, SETUP_TOKEN);
