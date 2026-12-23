@@ -126,7 +126,7 @@ export function createOpfsStore({
       return Promise.resolve(existing);
     }
     const inFlight = acquiring.get(dirId);
-    if (inFlight) {
+    if (inFlight !== undefined) {
       return inFlight;
     }
     const promise = takePool(dirId, path, existing).finally(() =>
