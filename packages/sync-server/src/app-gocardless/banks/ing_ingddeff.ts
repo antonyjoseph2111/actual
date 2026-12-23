@@ -29,7 +29,7 @@ export default {
         +new Date(a.valueDate || a.bookingDate || '');
       if (diff) return diff;
       const idA = parseInt(a.transactionId ?? '');
-      const idB = parseInt(b.transactionId ?? '');
+      const idB = Number.parseInt(b.transactionId ?? '');
       if (!isNaN(idA) && !isNaN(idB)) return idB - idA;
       return 0;
     });
