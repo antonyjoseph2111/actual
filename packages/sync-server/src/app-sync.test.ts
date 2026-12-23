@@ -38,6 +38,12 @@ function generateFileId() {
 }
 
 describe('/user-get-key', () => {
+  it('does not disclose the framework in response headers', async () => {
+    const res = await request(app).post('/user-get-key');
+
+    expect(res.headers).not.toHaveProperty('x-powered-by');
+  });
+
   it('returns 401 if the user is not authenticated', async () => {
     const res = await request(app).post('/user-get-key');
 
