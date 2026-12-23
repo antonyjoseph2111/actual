@@ -73,8 +73,8 @@ export function areConditionValuesEqual(left, right) {
   }
 
   if (typeof left === 'object' && typeof right === 'object') {
-    const leftKeys = Object.keys(left).sort();
-    const rightKeys = Object.keys(right).sort();
+    const leftKeys = Object.keys(left).sort((a, b) => a.localeCompare(b));
+    const rightKeys = Object.keys(right).sort((a, b) => a.localeCompare(b));
 
     return (
       leftKeys.length === rightKeys.length &&
