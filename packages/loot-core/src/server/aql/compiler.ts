@@ -21,7 +21,7 @@ function nativeDateToInt(date) {
 }
 
 function dateToInt(date) {
-  return parseInt(date.replace(/-/g, ''));
+  return Number.parseInt(date.replace(/-/g, ''));
 }
 
 function addTombstone(schema, tableName, tableId, whereStr) {
