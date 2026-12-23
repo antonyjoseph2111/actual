@@ -1712,7 +1712,7 @@ function TransactionEditUnconnected({
             null,
           category: searchParamCategory || locationState?.categoryId || null,
           amount: -amountToInteger(
-            parseFloat(searchParams.get('amount') || '') || 0,
+            Number.parseFloat(searchParams.get('amount') || '') || 0,
           ),
           cleared: searchParams.get('cleared') === 'true',
           notes: searchParams.get('notes') || '',
