@@ -525,7 +525,7 @@ export function createOpfsStore({
       // A database being opened is read from its handle once it is, like
       // an open one, rather than imported a second time
       const inFlight = opening.get(path);
-      if (inFlight) {
+      if (inFlight !== undefined) {
         return exportBytes(await inFlight);
       }
       const open = pools.get(dirId)?.open.get(fileName);
